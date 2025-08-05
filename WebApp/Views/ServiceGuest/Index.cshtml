@@ -1,0 +1,355 @@
+﻿@using Newtonsoft.Json
+@using WebApp.DTO
+@model List<ServiceTypeDTO1>
+@{
+    Layout = "~/Views/Shared/_LayoutIntroduce.cshtml";
+}
+<style>
+    #service-container {
+        display: flex !important;
+        flex-wrap: wrap;
+        min-height: 300px;
+    }
+
+    .services .icon {
+        line-height: 1.3;
+        position: relative;
+        text-align: center;
+    }
+
+    .services {
+        background: #2338e4;
+        padding: 20px;
+        position: relative;
+    }
+</style>
+<section class="hero-wrap hero-wrap-2" style="background-image: url('./Content2/images/bg_3.jpg');"
+         data-stellar-background-ratio="0.5">
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="row no-gutters slider-text align-items-end justify-content-center">
+            <div class="col-md-9 ftco-animate pb-5 text-center">
+                <h1 class="mb-3 bread">Dịch vụ</h1>
+                <p class="breadcrumbs">
+                    <span class="mr-2">
+                        <a href="/HomeGuest">
+                            Trang chủ <i class="fa fa-chevron-right"></i>
+                        </a>
+                    </span>
+                    <span>
+                        <a href="/ServiceGuest">
+                            Dịch vụ <i class="fa fa-chevron-right"></i>
+                        </a>
+                    </span>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ftco-section services-section">
+    <div class="container">
+        <div class="row justify-content-center pb-5">
+            <div class="col-md-6 heading-section text-center ftco-animate">
+                <h2 class="mb-4">Các dịch vụ <span>giải pháp công nghệ</span> của chúng tôi</h2>
+                <p>Chúng tôi cung cấp các giải pháp toàn diện từ viễn thông, phần mềm đến an toàn thông tin và hỗ trợ kỹ thuật.</p>
+            </div>
+        </div>
+
+        <!-- CHỈ giữ 1 container -->
+        <div id="service-container" >
+            <div class="row d-flex no-gutters">
+
+            </div>
+
+        </div>
+
+        <div class="row justify-content-center mt-4">
+            <nav>
+                <ul class="pagination" id="pagination"></ul>
+            </nav>
+        </div>
+
+        <p id="pagination-info" class="text-center mt-2 mb-3 text-muted"></p>
+    </div>
+</section>
+
+
+<section class="ftco-section ftco-no-pt">
+    <div class="container">
+        <div class="row justify-content-center pb-5">
+            <div class="col-md-12 heading-section text-center ftco-animate">
+                <h2 class="mb-4">Dự án <span>chiến lược</span> của chúng tôi</h2>
+                <p>Chúng tôi đã triển khai nhiều dự án công nghệ giúp tối ưu vận hành, tăng trưởng và bảo mật cho doanh nghiệp.</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 col-lg-3 ftco-animate">
+                <div class="project">
+                    <div class="img">
+                        <img src="./Content2/images/work-1.jpg" class="img-fluid" alt="Colorlib Template">
+                    </div>
+                    <div class="text text-center">
+                        <span>Phát triển hệ thống web</span>
+                        <h3><a href="project.html">Giải pháp tối ưu quản trị thông tin doanh nghiệp</a></h3>
+                    </div>
+                    <a href="./Content2/images/work-1.jpg"
+                       class="icon image-popup d-flex justify-content-center align-items-center">
+                        <span class="fa fa-expand"></span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 ftco-animate">
+                <div class="project">
+                    <div class="img">
+                        <img src="./Content2/images/work-2.jpg" class="img-fluid" alt="Colorlib Template">
+                    </div>
+                    <div class="text text-center">
+                        <span>Ứng dụng doanh nghiệp</span>
+                        <h3><a href="project.html">Xây dựng nền tảng quản lý vận hành sáng tạo</a></h3>
+                    </div>
+                    <a href="./Content2/images/work-2.jpg"
+                       class="icon image-popup d-flex justify-content-center align-items-center">
+                        <span class="fa fa-expand"></span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 ftco-animate">
+                <div class="project">
+                    <div class="img">
+                        <img src="./Content2/images/work-3.jpg" class="img-fluid" alt="Colorlib Template">
+                    </div>
+                    <div class="text text-center">
+                        <span>Phân tích hệ thống</span>
+                        <h3><a href="project.html">Thiết kế giao diện & phân tích hiệu năng web</a></h3>
+                    </div>
+                    <a href="./Content2/images/work-3.jpg"
+                       class="icon image-popup d-flex justify-content-center align-items-center">
+                        <span class="fa fa-expand"></span>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 ftco-animate">
+                <div class="project">
+                    <div class="img">
+                        <img src="./Content2/images/work-4.jpg" class="img-fluid" alt="Colorlib Template">
+                    </div>
+                    <div class="text text-center">
+                        <span>Chiến lược UX/UI</span>
+                        <h3><a href="project.html">Tăng trải nghiệm người dùng & gắn kết khách hàng</a></h3>
+                    </div>
+                    <a href="./Content2/images/work-4.jpg"
+                       class="icon image-popup d-flex justify-content-center align-items-center">
+                        <span class="fa fa-expand"></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ftco-section bg-light ftco-faqs">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 order-md-last">
+                <div class="img img-video d-flex align-self-stretch align-items-center justify-content-center justify-content-md-center mb-4 mb-sm-0"
+                     style="background-image:url(./Content2/images/about.jpg);">
+                </div>
+                <div class="d-flex mt-3">
+                    <div class="img img-2 mr-md-2 w-100" style="background-image:url(./Content2/images/about-1.jpg);">
+                    </div>
+                    <div class="img img-2 ml-md-2 w-100" style="background-image:url(./Content2/images/about-2.jpg);">
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="heading-section mb-5 mt-5 mt-lg-0">
+                    <h2 class="mb-3">Câu hỏi thường gặp</h2>
+                </div>
+                <div id="accordion" class="myaccordion w-100" aria-multiselectable="true">
+                    <div class="card">
+                        <div class="card-header p-0" id="headingOne">
+                            <h2 class="mb-0">
+                                <button id="btncollapseOne" (click)="onAcviceClick('collapseOne')"
+                                        class="d-flex py-3 px-4 align-items-center justify-content-between btn btn-link"
+                                        data-parent="#accordion" data-toggle="collapse" aria-expanded="true"
+                                        aria-controls="collapseOne">
+                                    <p class="mb-0">Chúng tôi có thể hỗ trợ doanh nghiệp bạn như thế nào?</p>
+                                    <i class="fa" aria-hidden="true"></i>
+                                </button>
+                            </h2>
+                        </div>
+                        <div class="collapse show" id="collapseOne" role="tabpanel" aria-labelledby="headingOne">
+                            <div class="card-body py-3 px-0">
+                                <ul>
+                                    <li>Tư vấn giải pháp công nghệ phù hợp.</li>
+                                    <li>Thiết kế và phát triển phần mềm theo yêu cầu.</li>
+                                    <li>Triển khai hệ thống quản lý doanh nghiệp.</li>
+                                    <li>Hỗ trợ bảo mật và vận hành hệ thống.</li>
+                                    <li>Bảo trì và nâng cấp phần mềm định kỳ.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header p-0" id="headingTwo" role="tab">
+                            <h2 class="mb-0">
+                                <button id="btncollapseTwo" (click)="onAcviceClick('collapseTwo')"
+                                        class="d-flex py-3 px-4 align-items-center justify-content-between btn btn-link"
+                                        data-parent="#accordion" data-toggle="collapse" aria-expanded="false"
+                                        aria-controls="collapseTwo">
+                                    <p class="mb-0">Xây dựng một website mất bao lâu?</p>
+                                    <i class="fa" aria-hidden="true"></i>
+                                </button>
+                            </h2>
+                        </div>
+                        <div class="collapse" id="collapseTwo" role="tabpanel" aria-labelledby="headingTwo">
+                            <div class="card-body py-3 px-0">
+                                <p>Thông thường từ 2 đến 6 tuần, tùy vào yêu cầu tính năng, giao diện, và nội dung. Các dự án lớn có thể kéo dài hơn theo độ phức tạp.</p>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header p-0" id="headingThree" role="tab">
+                            <h2 class="mb-0">
+                                <button id="btncollapseThree" (click)="onAcviceClick('collapseThree')"
+                                        class="d-flex py-3 px-4 align-items-center justify-content-between btn btn-link"
+                                        data-parent="#accordion" data-toggle="collapse" aria-expanded="false"
+                                        aria-controls="collapseThree">
+                                    <p class="mb-0">Giải pháp CNTT của bạn có phù hợp với doanh nghiệp tôi?</p>
+                                    <i class="fa" aria-hidden="true"></i>
+                                </button>
+                            </h2>
+                        </div>
+                        <div class="collapse" id="collapseThree" role="tabpanel" aria-labelledby="collapseThree">
+                            <div class="card-body py-3 px-0">
+                                <p>Chúng tôi thiết kế giải pháp linh hoạt theo nhu cầu của từng doanh nghiệp, từ startup đến doanh nghiệp lớn, đảm bảo tiết kiệm chi phí và nâng cao hiệu quả.</p>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header p-0" id="headingFour" role="tab">
+                            <h2 class="mb-0">
+                                <button id="btncollapseFour" (click)="onAcviceClick('collapseFour')"
+                                        class="d-flex py-3 px-4 align-items-center justify-content-between btn btn-link"
+                                        data-parent="#accordion" data-toggle="collapse" aria-expanded="false"
+                                        aria-controls="collapseFour">
+                                    <p class="mb-0">Để triển khai giải pháp CNTT cần những gì?</p>
+                                    <i class="fa" aria-hidden="true"></i>
+                                </button>
+                            </h2>
+                        </div>
+                        <div class="collapse" id="collapseFour" role="tabpanel" aria-labelledby="headingFour">
+                            <div class="card-body py-3 px-0">
+                                <ul>
+                                    <li>Nhu cầu rõ ràng từ phía doanh nghiệp.</li>
+                                    <li>Ngân sách dự kiến và thời gian triển khai mong muốn.</li>
+                                    <li>Sự phối hợp giữa đội ngũ kỹ thuật và khách hàng trong quá trình triển khai.</li>
+                                    <li>Dữ liệu và tài liệu cần thiết để tích hợp hệ thống.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section Scripts { 
+
+    <script>
+        // Gọi sau khi DOM đã load xong
+        $(document).ready(function () {
+            fullHeight();
+            loader();
+            scrollWindow();
+            contentWayPoint();
+            counter();
+            highlightTabActive();
+        });
+        const data = @Html.Raw(JsonConvert.SerializeObject(Model));
+        const itemsPerPage = 12;
+        let currentPage = 1;
+
+        function renderItems(page) {
+            console.log("Tổng số dòng:", data.length);
+            const start = (page - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const currentItems = data.slice(start, end);
+            const totalItems = data.length;
+            const startRow = start + 1;
+            const endRow = Math.min(end, totalItems);
+            document.getElementById("pagination-info").innerText = `Đang xem ${startRow} - ${endRow} trên tổng ${totalItems} dịch vụ`;
+            console.log("Trang:", page);
+            console.log("Dữ liệu trang:", currentItems);
+            let html = '';
+            currentItems.forEach(item => {
+                html += `
+                            <div class="col-md-3 d-flex align-self-stretch ftco-animate ">
+                                <div class="media block-6 services d-block" style="margin-right: 5px; margin-left: 5px;">
+                                    <div class="line"></div>
+                                    <div class="icon"><span class="flaticon-web-programming"></span></div>
+                                    <div class="media-body">
+                                        <h3 class="heading mb-3">${item.ServiceTypeNames}</h3>
+                                        <p>${item.Descriptionsr}</p>
+                                        <p><strong>Giá:</strong> ${item.Price.toLocaleString()} VNĐ</p>
+                                    </div>
+                                </div>
+                            </div>`;
+            });
+            var serivceElement = document.getElementById("service-container");
+            serivceElement.innerHTML = '';
+            serivceElement.innerHTML = html;
+
+            // Cập nhật info trang
+            document.getElementById("pagination-info").innerText = `Đang xem ${startRow} - ${endRow} trên tổng ${totalItems} dịch vụ`;
+        }
+
+        function renderPagination() {
+            const totalPages = Math.ceil(data.length / itemsPerPage);
+            let pagHtml = '';
+
+            // Nút Previous
+            pagHtml += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                            <a class="page-link" href="#" onclick="goToPage(${currentPage - 1}, event)">&laquo;</a>
+                        </li>`;
+
+            // Các trang
+            for (let i = 1; i <= totalPages; i++) {
+                pagHtml += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+                                <a class="page-link" href="#" onclick="goToPage(${i}, event)">${i}</a>
+                            </li>`;
+            }
+
+            // Nút Next
+            pagHtml += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                            <a class="page-link" href="#" onclick="goToPage(${currentPage + 1}, event)">&raquo;</a>
+                        </li>`;
+
+            document.getElementById('pagination').innerHTML = '';
+            document.getElementById('pagination').innerHTML = pagHtml;
+            contentWayPoint();
+        }
+
+        function goToPage(page, event) {
+            event.preventDefault(); // ✅ Ngăn reload
+
+            currentPage = page;
+            renderItems(page);
+            renderPagination();
+        }
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+            renderItems(currentPage);
+            renderPagination();
+        });
+    </script>
+
+}

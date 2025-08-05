@@ -1,0 +1,474 @@
+﻿@{
+    ViewBag.Title = "Đăng nhập";
+    Layout = "~/Views/Shared/_LayoutLogin.cshtml";
+}
+<style>
+    .toggle-password {
+        color: lightslategray; 
+        border-color: lightgray;
+        background-color: #d1ecf1;
+        border: 1px solid #ced4da;
+        border-left: none;
+        font-size: 20px;
+        height: 45px;
+        width: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .toggle-password:hover {
+            background-color: darkgray; 
+            color: black; 
+        }
+
+    /* Tăng kích thước chữ */
+    body {
+        font-size: 16px; /* Mặc định toàn bộ chữ lớn hơn */
+    }
+
+    /* Điều chỉnh kích thước input và button */
+    .form-control {
+        font-size: 16px;
+        padding: 10px;
+        height: 45px;
+        width: 400px;
+        background-color: #96e7b48a;
+        color: black;
+        border: 1px solid #96e7b48a;
+    }
+
+    .btn {
+        font-size: 16px;
+        padding: 12px 20px;
+    }
+
+    .login-title {
+        padiing-bottom: 80px;
+        font-size: 32px;
+        font-weight: bold;
+        color: #046b0cf0;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    /* Điều chỉnh kích thước form */
+    #loginForm {
+        box-shadow: none;
+        background-color: transparent;
+        border: none;
+        padding: 20px;
+        text-align: center;
+    }
+
+        #loginForm > .btn,
+        #loginForm > .btn + .btn {
+            display: inline-block;
+            width: 35%;
+            margin-top: 10px;
+
+        }
+
+    /* Cho các label và input nằm cùng hàng */
+    .mb-3 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        /* Label có độ rộng cố định để thẳng hàng */
+        .mb-3 label {
+            width: 100px;
+            margin-bottom: 0;
+            white-space: nowrap;
+        }
+
+        /* Input chiếm phần còn lại */
+        .mb-3 .form-control,
+        .mb-3 .input-group {
+            flex: 1;
+        }
+
+    
+
+    .btn-primary {
+        color: #fff;
+        background-color: #017c2ff2;
+        border-color: #099757;
+        margin-left: 6px;
+
+    }
+
+    .modal-backdrop.show {
+        z-index: 1040 !important;
+    }
+
+    .modal.show {
+        z-index: 1050 !important;
+    }
+
+    .btn-warning {
+        color: #fff;
+        background-color: #017c2ff2;
+        border-color: #099757;
+        margin-left: 23%;
+    }
+
+    input,
+    input:focus,
+    input:hover,
+    input:active,
+    input:not(:placeholder-shown),
+    input:placeholder-shown {
+        background-color: #96e7b48a !important;
+        color: black !important;
+        border: 1px solid #96e7b48a !important;
+        outline: none;
+    }
+
+        /* Chống Chrome autofill đổi màu */
+        input:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 1000px #96e7b48a inset !important;
+            -webkit-text-fill-color: black !important;
+            border: 1px solid #96e7b48a !important;
+        }
+
+        input[type="tel"],
+        input[type="password"] {
+            background-color: #96e7b48a !important;
+            color: black !important;
+            border: 1px solid #96e7b48a !important;
+        }
+
+        
+
+</style>
+<div class="text-center">
+    <h2 class="login-title">Đăng nhập</h2>
+
+    <form id="loginForm">
+        <div class="mb-3">
+            <label for="contractnumber" class="form-label">Mã hợp đồng</label>
+            <input type="text"
+                   class="form-control"
+                   id="contractnumber"
+                   placeholder="Nhập mã hợp đồng"
+                   name="contractnumber">
+        </div>
+
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text"
+                   class="form-control"
+                   id="username"
+                   placeholder="Nhập số điện thoại"
+                   name="username"
+                   onkeydown="return isNumberKey(event)"
+                   title="Chỉ được nhập số">
+        </div>
+
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <div class="input-group">
+                <input type="password" class="form-control" id="password" placeholder="Nhập mật khẩu" name="password"> 
+                <button class="btn btn-outline-secondary btn-sm position-absolute toggle-password" type="button" id="togglePassword">👁</button>
+            </div>
+        </div>
+        <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">Quên mật khẩu</button>
+        <button type="button" id="loginButton" onclick="login()" class="btn btn-primary">Đăng nhập</button>
+        
+    </form>
+</div>
+@section Modals {
+@* Modal thông báo đăng nhập thành công *@
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="successModalLabel">Thành công!</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Đăng nhập thành công.
+            </div>
+            <div class="modal-footer">
+                <button id="buttonCloseModal" type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal thông báo -->
+<div class="modal fade" id="failModal" tabindex="-1" aria-labelledby="failModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="failModalLabel">Đăng nhập thất bại</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <span id="contentModalError"></span>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal nhập thông tin quên mật khẩu -->
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="forgotPasswordLabel">Quên mật khẩu</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="forgotPhone" class="form-label">Số điện thoại</label>
+                    <input type="text" class="form-control" id="forgotPhone" placeholder="Nhập số điện thoại">
+                </div>
+                <div class="mb-3">
+                    <label for="forgotEmail" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="forgotEmail" placeholder="Nhập email">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" onclick="sendOTP()">Gửi OTP</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="sendEmailModal" tabindex="-1" aria-labelledby="sendEmailModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="failModalLabel">Vui lòng nhập mã OTP được gửi đến Email đăng ký:</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input id="otpEmail" type="text" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="checkEmail()">Gửi</button>
+            </div>
+        </div>
+    </div>
+</div>
+}
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Bootstrap Bundle với Popper.js -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const username = document.getElementById("username");
+        const password = document.getElementById("password");
+        const contractnumber = document.getElementById("contractnumber");
+ 
+        [username, password].forEach(function (input) {
+            input.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    login();
+                }
+            });
+        });
+    });
+    document.addEventListener("DOMContentLoaded", function () {
+        var token = '@Model';
+
+        if (token) {
+            localStorage.setItem("accessToken", token);
+            window.location.href = '/home/Index';
+        }
+    });
+
+    document.getElementById("togglePassword").addEventListener("click", function () {
+        var passwordField = document.getElementById("password");
+        passwordField.type = passwordField.type === "password" ? "text" : "password";
+    });
+
+    function isNumberKey(evt) {
+        const keyCode = evt.keyCode;
+        return ((keyCode >= 48 && keyCode <= 57) || (keyCode >= 96 && keyCode <= 105) || keyCode === 8 || keyCode === 46 || keyCode === 9 || (keyCode >= 37 && keyCode <= 40));
+    }
+
+    function login() {
+        var username = document.getElementById("username").value.trim();
+        var password = document.getElementById("password").value.trim();
+        var contractnumber = document.getElementById("contractnumber").value.trim();
+
+        console.log("Thông tin đăng nhập: ", username);
+        console.log("Thông tin đăng nhập: ", password);
+        console.log("Mã hợp đồng ", contractnumber);
+
+        if (username === "" || password === "" || contractnumber === "") {
+            document.getElementById("contentModalError").innerHTML = "Vui lòng điền đủ thông tin";
+            $('#failModal').modal('show');
+            return;
+        }
+
+        if (password.length < 6) {
+            document.getElementById("contentModalError").innerHTML = "Mật khẩu phải có ít nhất 6 ký tự!";
+            $('#failModal').modal('show');
+            return;
+        }
+
+        var data = {
+            UserName: username,
+            PassWord: password, 
+            Contractnumber: contractnumber
+        };
+
+        $.ajax({
+            url: "/Loginclient/LoginAuthenticate",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(data),
+            success: function (result) {
+                if (result.success) {
+                    // Lưu token vào localStorage (nếu có)
+                    if (result.token) {
+                        localStorage.setItem("accessToken", result.token);
+                    }
+
+                    // Hiện modal đăng nhập thành công
+                    $('#successModal').modal('show');
+                    setTimeout(function () {
+                        $('#successModal').modal('hide'); // đóng modal
+                    }, 2000); // 2000ms = 2 giây
+                    // Sau khi đóng modal, chuyển hướng đến trang chính
+                    document.getElementById("buttonCloseModal").addEventListener("click", function () {
+                        window.location.href = "/home/Index";
+                    });
+
+                    // Tự động chuyển trang sau 2 giây (trong trường hợp user không nhấn "Đóng")
+                    setTimeout(function () {
+                        window.location.href = "/home/Index";
+                    }, 2000);
+
+                } else {
+                    document.getElementById("contentModalError").innerHTML = result.message || "Đăng nhập thất bại, vui lòng kiểm tra lại.";
+                    $('#failModal').modal('show');
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("Lỗi:", error);
+                document.getElementById("contentModalError").innerHTML = "Có lỗi xảy ra khi kết nối tới máy chủ.";
+                $('#failModal').modal('show');
+            }
+        });
+    }
+
+
+    function sendOTP() {
+        var phoneNumber = document.getElementById("forgotPhone").value.trim();
+        var email = document.getElementById("forgotEmail").value.trim();
+
+        console.log("Phone:", phoneNumber);
+        console.log("Email:", email);
+
+        if (phoneNumber === "" || email === "") {
+            document.getElementById("contentModalError").innerHTML = "Vui lòng nhập đầy đủ thông tin.";
+            $('#failModal').modal('show');
+            return;
+        }
+
+        var requestData = { phoneNumber: phoneNumber, userEmail: email };
+
+        $.ajax({
+            url: "/Loginclient/SendEmailOTP",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(requestData),
+            success: function (response) {
+                if (response.success) {
+                    document.querySelector("#successModal .modal-body").innerHTML = "OTP đã được gửi đến email của bạn.";
+
+                    $('#forgotPasswordModal').modal('hide'); // Tự động đóng
+
+                    // Khi modal `forgotPasswordModal` đã hoàn tất đóng
+                    $('#forgotPasswordModal').off('hidden.bs.modal').on('hidden.bs.modal', function () {
+                        $('#successModal').modal('show');
+                    });
+                    setTimeout(function () {
+                        $('#successModal').modal('hide'); // đóng modal
+                    }, 2000); // 2000ms = 2 giây
+
+                    // Khi modal `successModal` đóng thì mở modal tiếp theo
+                    $('#successModal').off('hidden.bs.modal').on('hidden.bs.modal', function () {
+                        $('#sendEmailModal').modal('show');
+                    });
+
+                } else {
+                    document.getElementById("contentModalError").innerHTML = response.message || "Gửi OTP thất bại!";
+                    $('#failModal').modal('show');
+                }
+            },
+            error: function (xhr) {
+                document.getElementById("contentModalError").innerHTML = "Lỗi khi gửi yêu cầu. Vui lòng thử lại!";
+                $('#failModal').modal('show');
+            }
+        });
+    }
+
+    
+    function checkEmail() {
+        var otp = $('#otpEmail').val().trim();
+        var phoneNumber = document.getElementById("forgotPhone").value.trim();
+
+        console.log("OTP nhận vào:", otp);
+        console.log("Số điện thoại:", phoneNumber);
+
+        $.ajax({
+            url: "/Loginclient/CheckEmailRegister",
+            type: "GET",
+            data: { phoneNumber: phoneNumber, otp: otp },
+            success: function (result) {
+                if (result.success) {
+                    document.getElementById("successModalLabel").innerHTML = "Xác nhận thành công";
+                    document.querySelector("#successModal .modal-body").innerHTML = "Mã OTP chính xác! Hệ thống sẽ chuyển sang trang đặt lại mật khẩu.";
+
+                    // Đóng modal hiện tại trước
+                    $('#sendEmailModal').modal('hide');
+
+                    // Xóa sự kiện cũ trước khi gán mới (tránh bị gọi nhiều lần)
+                    $('#successModal').off('hidden.bs.modal').on('hidden.bs.modal', function () {
+                        window.location.href = "/Loginclient/ResetPass";
+                    });
+
+                    $('#successModal').modal('show');
+
+                    // Lưu số điện thoại vào sessionStorage
+                    sessionStorage.setItem("resetPhoneNumber", phoneNumber);
+                } else {
+                    document.getElementById("contentModalError").innerHTML = result.message;
+
+                    // Đóng modal hiện tại trước
+                    $('#sendEmailModal').modal('hide');
+
+                    // Xóa sự kiện cũ trước khi gán mới (tránh bị gọi nhiều lần)
+                    $('#failModal').off('hidden.bs.modal').on('hidden.bs.modal', function () {
+                        if (result.message === "Mã OTP đã hết hạn!") {
+                            $('#forgotPasswordModal').modal('show');
+                        } else {
+                            $('#sendEmailModal').modal('show');
+                        }
+                        $('#otpEmail').val(''); // Xóa input OTP khi nhập sai
+                    });
+
+                    $('#failModal').modal('show');
+                }
+            },
+            error: function () {
+                document.getElementById("contentModalError").innerHTML = "Có lỗi xảy ra!";
+                $('#failModal').modal('show');
+            }
+        });
+    }
+
+
+</script>

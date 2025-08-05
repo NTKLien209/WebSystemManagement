@@ -1,0 +1,178 @@
+﻿@using Microsoft.AspNetCore.Html
+@functions {
+    public IHtmlContent RenderMenu(string allowedRoles, string href, string iconClass, string text, string userDepartment)
+    {
+        var roles = allowedRoles.Split(',');
+        if (roles.Contains(userDepartment) || allowedRoles.Contains("All"))
+        {
+            var html = $@"
+<li class='nav-item'>
+    <a href='{Url.Content(href)}' class='nav-link'>
+        <i class='nav-icon {iconClass}'></i>
+        <p>{text}</p>
+    </a>
+</li>";
+            return new HtmlString(html);
+        }
+        return HtmlString.Empty;
+    }
+}
+
+
+<div class="sidebar" id="sidebar" style="font-size:20px; line-height:1.7">
+    @{
+        var department = User.FindFirst("Department")?.Value ?? "";
+    }
+
+    <!-- Sidebar Menu -->
+    <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+            @Html.Raw(RenderMenu("All", "~/admin/homeadmin/Index", "fas fa-tachometer-alt", "Trang chủ", department))
+            @Html.Raw(RenderMenu("Admin,Director", "~/admin/Account", "fas fa-address-book", "Tạo hợp đồng", department))
+            @Html.Raw(RenderMenu("Admin,Director", "~/admin/ContractsManagement", "fas fa-file-contract", "Quản lý hợp đồng", department))
+            @Html.Raw(RenderMenu("Admin,Director", "~/admin/Account/ContractApproval", "fas fa-check-circle", "Duyệt hợp đồng", department))
+            @Html.Raw(RenderMenu("Admin,Director", "~/admin/Transaction", "fas fa-credit-card", "Quản lý giao dịch", department))
+            @Html.Raw(RenderMenu("Admin,Director", "~/admin/request", "fas fa-clipboard-list", "Quản lý yêu cầu", department))
+
+            @Html.Raw(RenderMenu("HanhChinh,KyThuat", "~/admin/request2", "fas fa-clipboard-list", "Quản lý yêu cầu", department))
+
+            @Html.Raw(RenderMenu("Admin,Director", "~/admin/contact", "fas fa-inbox", "Quản lý liên hệ", department))
+            @Html.Raw(RenderMenu("Admin,Director", "~/admin/StatisticsReports", "fas fa-chart-pie", "Thống kê - Báo cáo", department))
+            @Html.Raw(RenderMenu("All", "~/admin/regulations", "fas fa-tags", "Bảng giá & Ưu đãi", department))
+            @Html.Raw(RenderMenu("Admin,Director", "~/admin/staff", "fas fa-users-cog", "Nhân viên", department))
+
+
+
+
+            @* <!-- Trang chủ -->
+            <li class="nav-item">
+                <a href="~/admin/homeadmin/Index" class="nav-link">
+                    <i class="nav-icon fas fa-tachometer-alt"></i>
+                    <p>
+                        Trang chủ
+                    </p>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="~/admin/Account" class="nav-link">
+                    <i class="nav-icon fas fa-address-book"></i>
+                    <p>
+                        Tạo hợp đồng
+                    </p>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="~/admin/ContractsManagement" class="nav-link">
+                    <i class="nav-icon fas fa-file-contract"></i>
+                    <p>
+                        Quản lý hợp đồng
+                    </p>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="~/admin/Account/ContractApproval" class="nav-link">
+                    <i class="nav-icon fas fa-check-circle"></i>
+                    <p>
+                        Duyệt hợp đồng
+                    </p>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="~/admin/Transaction" class="nav-link">
+                    <i class="nav-icon fas fa-credit-card"></i>
+                    <p>
+                        Quản lý giao dịch
+                    </p>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="~/admin/request" class="nav-link">
+                    <i class="nav-icon fas fa-clipboard-list"></i>
+                    <p>
+                        Quản lý yêu cầu
+                    </p>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="~/admin/contact" class="nav-link">
+                    <i class="nav-icon fas fa-inbox"></i>
+                    <p>
+                        Quản lý liên hệ
+                    </p>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="~/admin/StatisticsReports" class="nav-link">
+                    <i class="nav-icon fas fa-chart-pie"></i>
+                    <p>
+                        Thống kê - Báo cáo
+                    </p>
+                </a>
+            </li>
+             
+            <li class="nav-item">
+                <a href="~/admin/regulations" class="nav-link">
+                    <i class="nav-icon fas fa-tags"></i>
+                    <p>
+                        Bảng giá & Ưu đãi
+                    </p>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="~/admin/staff" class="nav-link">
+                    <i class="nav-icon fas fa-users-cog"></i>
+                    <p>
+                        Nhân viên
+                    </p>
+                </a>
+            </li> *@
+
+        </ul>
+    </nav>
+    <!-- /.sidebar-menu -->
+</div>
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const sidebar = document.getElementById('sidebar');
+        const links = sidebar.querySelectorAll('.nav-link');
+
+        const activeItem = localStorage.getItem('activeMenuItem');
+
+        if (activeItem) {
+            const activeLink = sidebar.querySelector(`.nav-link[href="${activeItem}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+        }
+
+        function handleSidebarClick(event) {
+            links.forEach(link => link.classList.remove('active'));
+
+            const clickedLink = event.target.closest('.nav-link');
+            if (clickedLink) {
+                clickedLink.classList.add('active');
+                localStorage.setItem('activeMenuItem', clickedLink.getAttribute('href'));
+
+                const parentItem = clickedLink.closest('.nav-item');
+                const parentLink = parentItem && parentItem.querySelector('.nav-link');
+                if (parentLink) {
+                    parentLink.classList.add('active');
+                }
+
+                const href = clickedLink.getAttribute('href');
+                if (href && href !== '#') {
+                    window.location.href = href;
+                }
+            }
+        }
+
+        sidebar.addEventListener('click', handleSidebarClick);
+    });
+</script>
+
+

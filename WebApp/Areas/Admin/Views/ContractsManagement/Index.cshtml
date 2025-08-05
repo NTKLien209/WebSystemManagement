@@ -1,0 +1,1872 @@
+﻿@{
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .hidden {
+        display: none !important;
+    }
+
+    .w-25 {
+        width: 27% !important;
+    }
+
+    .flex-shrink-0 {
+        height: 60px;
+    }
+    /* Căn chỉnh toàn bảng */
+    #listCompany {
+        margin-top: 0 !important; /* Giảm lề trên */
+        padding-top: 0 !important;
+        border-collapse: collapse; /* Gộp đường viền cho gọn */
+        font-size: 14px; /* Cỡ chữ hợp lý */
+        line-height: 1.4; /* Giảm chiều cao dòng */
+    }
+
+        /* Đảm bảo mỗi ô có độ rộng hợp lý và sát nhau hơn */
+        #listCompany th, #listCompany td {
+            padding: 4px 8px; /* Ít padding hơn */
+            text-align: left;
+            vertical-align: middle; /* Căn giữa theo chiều dọc */
+            border: 1px solid #e3e3e3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            word-wrap: break-word; /* Cho phép bẻ dòng trong các ô dài mà không bị tràn */
+        }
+        /* Cải thiện giao diện bảng khi có nội dung dài */
+        #listCompany tbody tr {
+            word-wrap: break-word; /* Cho phép bẻ dòng trong các ô dài */
+        }
+
+            #listCompany tbody tr:hover {
+                background-color: #f9f9f9;
+                cursor: pointer;
+            }
+        /* Giảm khoảng cách giữa dòng tiêu đề và các hàng dữ liệu */
+        #listCompany th {
+            padding-top: 3px; /* Giảm khoảng cách trên tiêu đề */
+            padding-bottom: 3px; /* Giảm khoảng cách dưới tiêu đề */
+            text-align: center; /* Căn giữa văn bản tiêu đề */
+            background-color: #f1f1f1; /* Đặt màu nền cho tiêu đề */
+            font-weight: bold; /* Làm đậm các tiêu đề */
+        }
+
+        /* Các phần tử trong bảng có thể điều chỉnh theo nhu cầu */
+        #listCompany td {
+            font-size: 14px;
+        }
+
+        /* Thêm hiệu ứng hover cho các hàng trong bảng */
+        #listCompany tbody tr:hover {
+            background-color: #e7e7e7;
+            cursor: pointer;
+        }
+
+        /* Đảm bảo không bị tràn khi có văn bản dài */
+        #listCompany td {
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+    .card-body {
+        padding-top: 5px;
+    }
+    .p-3 {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+        padding-top: 0px;
+    }
+</style>
+<body>
+    <!--trang chủ-->
+    <div id="companyListContainer" class="container-fluid d-flex flex-column vh-100">
+        <!-- Mục lọc -->
+        <div class="row flex-shrink-0">
+            <div class="col-12">
+                <div class="card p-2">
+                    <form class="d-flex align-items-center w-100" style="gap: 10px;">
+                        <input type="text" class="form-control form-control-sm w-25" style="min-width: 170px; padding: 5px;" placeholder="Mã khách hàng/Tên công ty/MST/Tài khoản root">
+                        <select class="form-select form-select-sm" style="padding: 5px;">
+                            <option selected>Tất cả</option>
+                            <option>Vip</option>
+                            <option>Bình thường</option>
+                        </select>
+
+                        <button id="searchBtn" class="btn btn-primary btn-sm flex-grow-1 px-3" style="padding: 5px; margin-right: 10px;">🔍 Tìm kiếm</button>
+                        <button id="createContractBtn" class="btn btn-warning btn-sm flex-grow-1 px-3" style="padding: 5px; margin-right: 10px;">📥 Tạo hợp đồng</button>
+                        <button class="btn btn-success btn-sm flex-grow-1 px-3" style="padding: 5px; margin-right: 10px;">➕ Làm mới</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mục hiển thị danh sách -->
+        <div class="row flex-grow-1 overflow-auto">
+            <div class="col-12">
+                <div class="card p-3 h-100">
+                    <div class="table-responsive h-100">
+                        <table id="listCompany" class="table table-striped table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Mã khách hàng</th>
+                                    <th>Tên công ty</th>
+                                    <th>Mã số thuế</th>
+                                    <th>Tài khoản root</th>
+                                    <th>Ngày cấp tài khoản</th>
+                                    <th>Ngày hết hạn</th>
+                                    <th>Trạng thái</th>
+                                    <th>Loại Tài khoản</th>
+                                    <th>Gia hạn</th>
+                                    <th>Nâng cấp</th>
+                                    @* <th>Thao tác</th> *@
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- form tao hợp đồng mới -->
+    <div id="createContractContainer" class="container-fluid d-flex flex-column vh-100" style="display: none;">
+        <div class="row flex-shrink-0">
+            <div class="col-12">
+                <div class="card p-2">
+                    <form class="d-flex align-items-center w-100" style="gap: 10px;">
+
+                        <button id="backBtn2" class="btn btn-secondary btn-sm px-3">
+                            🔙 Quay lại
+                        </button>
+                        <input id="searchInput" type="text" class="form-control form-control-sm w-25"
+                               style="min-width: 170px; padding: 5px;"
+                               placeholder="Mã khách hàng/Tên công ty/MST/Tài khoản root">
+                        <button id="searchBtn2" class="btn btn-primary btn-sm flex-grow-1 px-3"
+                                style="padding: 5px; max-width: 150px;" type="button">
+                            🔍 Tìm kiếm
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+        <!-- Modal hiển thị danh sách công ty -->
+        <div class="modal fade" id="companyModal" tabindex="-1" aria-labelledby="companyModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="companyModalLabel">Chọn Công Ty</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <table class="table table-bordered">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Chọn</th>
+                                        <th>Mã khách hàng</th>
+                                        <th>Tên công ty</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="companyTableBody">
+                                    <!-- Danh sách công ty sẽ được hiển thị tại đây -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                        <button type="button" class="btn btn-primary" id="confirmSelection">Xác nhận</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row flex-grow-1 overflow-auto">
+            <!-- Form bên trái -->
+            <div class="col-md-6">
+                <div class="card-body">
+                    <h5>THÔNG TIN CÔNG TY</h5>
+                    <form>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Tên công ty: </label>
+                            <input type="text" class="form-control w-75" id="cName2" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Mã khách hàng:</label>
+                            <input type="text" class="form-control w-75" id="cId2" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Mã số thuế:</label>
+                            <input type="text" class="form-control w-75" id="cTaxCode2" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Email: </label>
+                            <input type="email" class="form-control w-75" id="cEmail2" pattern="@(@"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")" required readonly>
+
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Số điện thoại: </label>
+                            <input type="text" class="form-control w-75 phone-input" id="cPhone2" maxlength="10" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Địa chỉ: </label>
+                            <input type="text" class="form-control w-75" id="cAddress2" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Số hợp đồng:</label>
+                            <input type="text" class="form-control w-75" id="ContractNumber2" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Phân loại:</label>
+                            <select class="form-control w-75" id="cType2" name="cType2">
+                                <option value="normal">Bình thường</option>
+                                <option value="vip">VIP</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Loại dịch vụ:</label>
+                            <select class="form-control w-75" id="serviceType2">
+                            </select>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Trạng thái:</label>
+                            <select class="form-control w-75" id="aStatus2" disabled>
+                                <option value="1">Hoạt động</option>
+                                <option value="0">Không hoạt động</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Form bên phải -->
+            <div class="col-md-6">
+                <div class="card-body">
+                    <h5>THÔNG TIN TÀI KHOẢN</h5>
+                    <form>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Email:</label>
+                            <input type="email" class="form-control w-75" id="aEmail2" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Họ và tên: </label>
+                            <input type="text" class="form-control w-75" id="aName2" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Số điện thoại:</label>
+                            <input type="text" class="form-control w-75 phone-input" id="aPhone2" maxlength="10" readonly>
+                        </div>
+
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Ngày sinh:</label>
+                            <input type="date" class="form-control w-75" id="aDate2" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Giới tính:</label>
+                            <select class="form-control w-75" id="aGender2" name="aGender2" disabled>
+                                <option value="nam">Nam</option>
+                                <option value="nu">Nữ</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Ngày bắt đầu:</label>
+                            <input type="date" class="form-control w-75" id="startDate2" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Ngày kết thúc:</label>
+                            <input type="date" class="form-control w-75" id="endDate2" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Thời hạn hợp đồng: <span style="color: red;">*</span></label>
+                            <select class="form-control w-75" id="timeGiahan2">
+                                <option value="">Vui lòng chọn thời gian</option>
+                                <option value="1month">1 tháng</option>
+                                <option value="2month">2 tháng</option>
+                                <option value="3month">3 tháng</option>
+                                <option value="4month">4 tháng</option>
+                                <option value="5month">5 tháng</option>
+                                <option value="6month">6 tháng</option>
+                                <option value="7month">7 tháng</option>
+                                <option value="8month">8 tháng</option>
+                                <option value="9month">9 tháng</option>
+                                <option value="10month">10 tháng</option>
+                                <option value="11month">11 tháng</option>
+                                <option value="12month">12 tháng</option>
+                                <option value="13month">13 tháng</option>
+                                <option value="14month">14 tháng</option>
+                                <option value="15month">15 tháng</option>
+                                <option value="16month">16 tháng</option>
+                                <option value="17month">17 tháng</option>
+                                <option value="18month">18 tháng</option>
+                            </select>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Tổng tiền:</label>
+                            <input type="text" class="form-control w-75" id="amount2" readonly>
+                        </div>
+                    </form>
+                    <button id="createAccount" class="btn btn-danger btn-sm px-3" onclick="SaveContract()">Lưu tài khoản</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Form gia hạn -->
+    <div id="extendContractContainer" class="container-fluid d-flex flex-column vh-100" style="display: none;">
+        <div class="row flex-shrink-0">
+            <div class="col-12">
+                <div class="card p-2">
+                    <form class="d-flex align-items-center w-100" style="gap: 10px;">
+
+                        <button id="backBtn" class="btn btn-secondary btn-sm px-3">
+                            🔙 Quay lại
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="row flex-grow-1 overflow-auto">
+            <!-- Form bên trái -->
+            <div class="col-md-6">
+                <div class="card-body">
+                    <h4>THÔNG TIN CÔNG TY</h4>
+                    <form>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Tên công ty: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control w-75" id="cName" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Mã khách hàng:</label>
+                            <input type="text" class="form-control w-75" id="cId" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Mã số thuế: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control w-75" id="cTaxCode" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Email: <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control w-75" id="cEmail" pattern="@(@"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")" required readonly>
+                        </div>
+
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Số điện thoại: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control w-75 phone-input" id="cPhone" maxlength="10" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Địa chỉ: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control w-75" id="cAddress" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Phân loại:</label>
+                            <select class="form-control w-75" id="cType" name="cType" disabled>
+                                <option value="normal">Bình thường</option>
+                                <option value="vip">VIP</option>
+                            </select>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- Form bên phải -->
+            <div class="col-md-6">
+                <div class="card-body">
+                    <h4>GIA HẠN</h4>
+                    <form>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Số hợp đồng: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control w-75" id="ContractNumber" readonly>
+                        </div>
+                        
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Loại dịch vụ:</label>
+                            <input type="text" class="form-control w-75" id="serviceType" disabled>
+                        </div>
+
+                        <input type="hidden" id="unitPriceHidden" value="0">
+                        <input type="hidden" id="unitIDHidden" value="0">
+
+
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Trạng thái:</label>
+                            <select class="form-control w-75" id="aStatus" disabled>
+                                <option value="1">Hoạt động</option>
+                                <option value="0">Không hoạt động</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Ngày bắt đầu:</label>
+                            <input type="date" class="form-control w-75" id="startDate" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Ngày kết thúc:</label>
+                            <input type="date" class="form-control w-75" id="endDate" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Thời gian gia hạn:</label>
+                            <select id="timeGiahan">
+                                <option value="">Vui lòng chọn thời gian</option>
+                                <option value="1month">1 tháng</option>
+                                <option value="2month">2 tháng</option>
+                                <option value="3month">3 tháng</option>
+                                <option value="4month">4 tháng</option>
+                                <option value="5month">5 tháng</option>
+                                <option value="6month">6 tháng</option>
+                                <option value="7month">7 tháng</option>
+                                <option value="8month">8 tháng</option>
+                                <option value="9month">9 tháng</option>
+                                <option value="10month">10 tháng</option>
+                                <option value="11month">11 tháng</option>
+                                <option value="12month">12 tháng</option>
+                                <option value="13month">13 tháng</option>
+                                <option value="14month">14 tháng</option>
+                                <option value="15month">15 tháng</option>
+                                <option value="16month">16 tháng</option>
+                                <option value="17month">17 tháng</option>
+                                <option value="18month">18 tháng</option>
+                            </select>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Tổng tiền:</label>
+                            <input type="text" class="form-control w-75" id="amount" readonly>
+                        </div>
+                    </form>
+                    <button class="btn btn-danger btn-sm px-3" onclick="Saveextend()">Lưu tài khoản</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Form nâng cấp -->
+    <div id="upgradeContractContainer" class="container-fluid d-flex flex-column vh-100" style="display: none;">
+        <div class="row flex-shrink-0">
+            <div class="col-12">
+                <div class="card p-2">
+                    <form class="d-flex align-items-center w-100" style="gap: 10px;">
+
+                        <button id="backBtn3" class="btn btn-secondary btn-sm px-3">
+                            🔙 Quay lại
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="row flex-grow-1 overflow-auto">
+            <!-- Form bên trái -->
+            <div class="col-md-6">
+                <div class="card-body">
+                    <h4>THÔNG TIN CÔNG TY</h4>
+                    <form>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Tên công ty: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control w-75" id="cName3" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Mã khách hàng:</label>
+                            <input type="text" class="form-control w-75" id="cId3" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Mã số thuế: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control w-75" id="cTaxCode3" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Email: <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control w-75" id="cEmail3" pattern="@(@"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")" required readonly>
+                        </div>
+
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Số điện thoại: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control w-75 phone-input" id="cPhone3" maxlength="10" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Địa chỉ: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control w-75" id="cAddress3" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Phân loại:</label>
+                            <select class="form-control w-75" id="cType3" name="cType3" onchange="updateTongTien3()">
+                                <option value="normal">Bình thường</option>
+                                <option value="vip">VIP</option>
+                            </select>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- Form bên phải -->
+            <div class="col-md-6">
+                <div class="card-body">
+                    <h4>GIA HẠN</h4>
+                    <form>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Số hợp đồng: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control w-75" id="ContractNumber3" readonly>
+                        </div>
+                        
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Loại dịch vụ:</label>
+                            <input type="text" class="form-control w-75" id="serviceType3" disabled>
+                        </div>
+
+                        <input type="hidden" id="unitPriceHidden3" value="0">
+                        <input type="hidden" id="unitIDHidden3" value="0">
+
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Trạng thái:</label>
+                            <select class="form-control w-75" id="aStatus3" disabled>
+                                <option value="1">Hoạt động</option>
+                                <option value="0">Không hoạt động</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Ngày bắt đầu:</label>
+                            <input type="date" class="form-control w-75" id="startDate3" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Ngày kết thúc:</label>
+                            <input type="date" class="form-control w-75" id="endDate3" readonly>
+                        </div>
+
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Tổng tiền:</label>
+                            <input type="text" class="form-control w-75" id="amount3" readonly>
+                        </div>
+                    </form>
+                    <button class="btn btn-danger btn-sm px-3" onclick="Saveupgrade()">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+<!-- Modal confirm -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="xacNhanModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="xacNhanModalLabel">Xác nhận hành động</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <span class="" id="contentModalConfirm"></span>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal"> Đóng </button>
+                <button type="button" class="btn btn-primary" id="confirmButton1">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal success-->
+<div class="modal fade" id="ModalSuccess" tabindex="-1" role="dialog" aria-labelledby="ModalSuccess" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-body text-center bg-green">
+                <span id="contentModalSuccess"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal thông báo lỗi -->
+<div class="modal fade" id="ModalError" tabindex="-1" aria-labelledby="ModalErrorLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="ModalErrorLabel">Lỗi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="contentModalError"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="btnCloseModal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    let initialEndDate = null; // lưu lại ngày endDate ban đầu khi còn hạn
+    document.addEventListener("DOMContentLoaded", function () {
+        const startDateInput = document.getElementById("startDate2");
+        const endDateInput = document.getElementById("endDate2");
+        const timeGiahanSelect = document.getElementById("timeGiahan2");
+
+        timeGiahanSelect.addEventListener("change", function () {
+            const value = this.value;
+            if (!value) {
+                showError("Vui lòng chọn thời gian gia hạn!");
+
+                return;
+            }
+
+            const monthsToAdd = parseInt(value.replace("month", ""));
+            const today = new Date();
+
+            // Set ngày bắt đầu = hôm nay
+            const newStartDate = today;
+
+            // Tính ngày kết thúc = hôm nay + số tháng
+            const newEndDate = new Date(today);
+            newEndDate.setMonth(newEndDate.getMonth() + monthsToAdd);
+
+            // Cập nhật lên input
+            startDateInput.value = formatDate(newStartDate);
+            endDateInput.value = formatDate(newEndDate);
+        });
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+    });
+    document.addEventListener("DOMContentLoaded", function () {
+        const startDateInput = document.getElementById("startDate");
+        const endDateInput = document.getElementById("endDate");
+        const timeGiahanSelect = document.getElementById("timeGiahan");
+
+        function parseDate(input) {
+            const parts = input.split("-");
+            if (parts.length === 3) {
+                const year = parseInt(parts[0], 10);
+                const month = parseInt(parts[1], 10) - 1;
+                const day = parseInt(parts[2], 10);
+                return new Date(year, month, day);
+            }
+            return null;
+        }
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        timeGiahanSelect.addEventListener("change", function () {
+            const value = this.value;
+            if (!value) {
+                showError("Vui lòng chọn thời gian gia hạn!");
+                return;
+            }
+
+            const monthsToAdd = parseInt(value.replace("month", ""));
+            const today = new Date();
+
+            const currentStartDate = parseDate(startDateInput.value);
+            const currentEndDate = parseDate(endDateInput.value);
+
+            let newStartDate;
+            let newEndDate;
+
+            if (currentEndDate && currentEndDate >= today) {
+                // Còn hạn → lấy từ endDate gốc nếu có, nếu chưa thì lưu lại lần đầu
+                if (!initialEndDate) {
+                    initialEndDate = new Date(currentEndDate);
+                }
+
+                newStartDate = currentStartDate;
+
+                newEndDate = new Date(initialEndDate);
+                newEndDate.setMonth(newEndDate.getMonth() + monthsToAdd);
+            } else {
+                // Hết hạn → KHÔNG cộng dồn, tính từ hôm nay mỗi lần
+                initialEndDate = null;
+
+                newStartDate = new Date(today); // luôn từ hôm nay
+                newEndDate = new Date(today);
+                newEndDate.setMonth(newStartDate.getMonth() + monthsToAdd);
+            }
+
+            startDateInput.value = formatDate(newStartDate);
+            endDateInput.value = formatDate(newEndDate);
+        });
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+        console.log("DOM đã tải xong!");
+
+        const companyListContainer = document.getElementById("companyListContainer");
+        const extendContractContainer = document.getElementById("extendContractContainer");
+        const createContractContainer = document.getElementById("createContractContainer");
+        const upgradeContractContainer = document.getElementById("upgradeContractContainer");
+
+        const backBtn = document.getElementById("backBtn");
+        const backBtn2 = document.getElementById("backBtn2");
+        const backBtn3 = document.getElementById("backBtn3");
+
+        const createContractBtn = document.getElementById("createContractBtn");
+
+        console.log("companyListContainer:", companyListContainer);
+        console.log("extendContractContainer:", extendContractContainer);
+        console.log("backBtn:", backBtn);
+        console.log("createContractContainer:", createContractContainer);
+        console.log("backBtn2:", backBtn2);
+        console.log("createContractBtn:", createContractBtn);
+        console.log("backBtn3:", backBtn3);
+        console.log("upgradeContractContainer:", upgradeContractContainer);
+
+
+        // Kiểm tra nếu các container có tồn tại
+        if (!companyListContainer || !extendContractContainer || !createContractContainer || !upgradeContractContainer) {
+            console.error("Một hoặc nhiều container không tìm thấy trên trang!");
+            return;
+        }
+        // Ẩn form tạo tài khoản mặc định
+        extendContractContainer.classList.add("hidden");
+        createContractContainer.classList.add("hidden");
+        upgradeContractContainer.classList.add("hidden");
+        // Khi click "Quay lại"
+        backBtn.addEventListener("click", function (event) {
+            event.preventDefault(); // Ngăn chặn load lại trang nếu là <button>
+            console.log("Nhấn Quay lại!");
+            companyListContainer.classList.remove("hidden");
+            extendContractContainer.classList.add("hidden");
+            createContractContainer.classList.add("hidden");
+            upgradeContractContainer.classList.add("hidden");
+            init("", "Tất cả");
+            refresh();
+
+        });
+        // Khi click "Quay lại"
+        backBtn.addEventListener("click", function (event) {
+            event.preventDefault(); // Ngăn chặn load lại trang nếu là <button>
+            console.log("Nhấn Quay lại!");
+            companyListContainer.classList.remove("hidden");
+            extendContractContainer.classList.add("hidden");
+            createContractContainer.classList.add("hidden");
+            upgradeContractContainer.classList.add("hidden");
+
+            init("", "Tất cả");
+            refresh();
+
+        });
+
+        backBtn3.addEventListener("click", function (event) {
+            event.preventDefault(); // Ngăn chặn load lại trang nếu là <button>
+            console.log("Nhấn Quay lại!");
+            companyListContainer.classList.remove("hidden");
+            extendContractContainer.classList.add("hidden");
+            createContractContainer.classList.add("hidden");
+            upgradeContractContainer.classList.add("hidden");
+            init("", "Tất cả");
+            refresh();
+
+        });
+
+        // Thêm sự kiện cho nút "gia hạn"
+        document.addEventListener("click", function (event) {
+            if (event.target.classList.contains("update-btn")) {
+                event.preventDefault();
+                const customerId = event.target.getAttribute("data-id");
+                console.log("Nhấn Cập nhật! Customer ID:", customerId);
+
+                // Ẩn danh sách công ty, hiển thị form cập nhật
+                companyListContainer.classList.add("hidden");
+                extendContractContainer.classList.remove("hidden");
+                upgradeContractContainer.classList.add("hidden");
+                createContractContainer.classList.add("hidden");
+                //refresh();
+            }
+        });
+
+        //nâng cấp
+        document.addEventListener("click", function (event) {
+            if (event.target.classList.contains("upgrade-btn")) {
+                event.preventDefault();
+                const customerId = event.target.getAttribute("data-id");
+                console.log("Nhấn Cập nhật! Customer ID:", customerId);
+
+                // Ẩn danh sách công ty, hiển thị form cập nhật
+                companyListContainer.classList.add("hidden");
+                extendContractContainer.classList.add("hidden");
+                upgradeContractContainer.classList.remove("hidden");
+                createContractContainer.classList.add("hidden");
+                //refresh();
+            }
+        });
+        // Khi click "Tạo yêu cầu"
+        createContractBtn.addEventListener("click", function (event) {
+            event.preventDefault();
+            console.log("Nhấn Tạo hợp đồng!");
+            companyListContainer.classList.add("hidden");
+            extendContractContainer.classList.add("hidden");
+            createContractContainer.classList.remove("hidden");
+            upgradeContractContainer.classList.add("hidden");
+
+            $.ajax({
+                url: `/admin/account/GetListServiceID`, // Thay URL này bằng URL thật trong backend
+                headers: {
+                    "Authorization": "Bearer " + tokenJWT  // Thêm token JWT nếu cần thiết
+                },
+                type: "GET",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    console.log("List dịch vụ ở form tạo hợp đồng", data);
+                    const select = $('#serviceType2'); // sửa ID cho đúng
+
+                    select.empty().append('<option value="">-- Chọn --</option>');
+
+                    data.listRegu.forEach(function (item) {
+                        select.append(`<option value="${item.serviceGroupid}" data-price="${item.price}">${item.serviceTypeNames}</option>`);
+                    });
+
+                    select.change(function () {
+                        const selectedOption = $(this).find("option:selected");
+                        const price = selectedOption.data("price");
+                        const totalPriceElement = $('#totalPrice');
+
+                        if (price) {
+                            totalPriceElement.text(`Tổng tiền: ${price} VNĐ`);
+                        } else {
+                            totalPriceElement.text('Tổng tiền: 0 VNĐ');
+                        }
+                    });
+
+                },
+                error: function () {
+                    showError("Không lấy được danh sách loại dịch vụ!");
+                }
+            });
+            // refresh();
+        });
+    });
+    $(document).ready(function () {
+
+        init("", "Tất cả");
+        // Khi bấm nút tìm kiếm
+        $('#searchBtn').on('click', function (e) {
+            e.preventDefault();
+
+            var keyword = $('input[type="text"]').val();  // Lấy giá trị từ ô input
+            var category = $('select').val(); // Lấy giá trị từ select
+
+            // Gọi lại hàm init() với giá trị mới
+            init(keyword, category);
+        });
+
+    });
+
+   
+    const tokenJWT = localStorage.getItem("accessToken");
+
+    function init(keyword, category) {
+        if ($.fn.DataTable.isDataTable("#listCompany")) {
+            $("#listCompany").DataTable().destroy(); // Xóa DataTable cũ trước khi tạo lại
+        }
+
+        var table = $('#listCompany').DataTable({
+            processing: true,
+            serverSide: true,
+            paging: true,
+            searching: false,
+            searchDelay: 400,
+            //scrollY: false,
+            iDisplayLength: 7,
+            bLengthChange: false,
+            language: {
+                info: "Hiển thị _START_ đến _END_ của _TOTAL_ tài khoản",
+                lengthMenu: "Hiển thị _MENU_  tài khoản",
+                //search: "Tìm kiếm",
+                processing: "Đang tải dữ liệu...",
+                paginate: {
+                    previous: "Trước",
+                    next: "Tiếp theo",
+                    last: "Cuối"
+                }
+            },
+
+            ajax: {
+                url: "/admin/ContractsManagement/GetAllCompany",
+                type: "POST",
+                headers: {
+                    "Authorization": "Bearer " + tokenJWT
+                },
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+
+                data: function (data) {
+                    var currentPageIndex = Math.ceil(data.start / data.length) + 1;
+                    return JSON.stringify({
+                        PageSize: data.length,
+                        Page: currentPageIndex,
+                        Keyword: keyword, // Lấy giá trị từ input tìm kiếm
+                        Category: category
+                    });
+                },
+                dataSrc: function (res) {
+                    console.log(res.listCompany);
+                    return res.success && res.listCompany && res.listCompany.results ? res.listCompany.results : [];
+                },
+                dataFilter: function (data) {
+                    var page = $.parseJSON(data);
+
+                    page.recordsTotal = page.listCompany.rowCount || 0;
+                    page.recordsFiltered = page.listCompany.rowCount || 0;
+                    return JSON.stringify(page);
+                },
+                error: function (xhr, status, error) {
+                    if (xhr.status === 403) {
+                        showError("Bạn không có quyền truy cập chức năng này.");
+                    } else {
+                        showError("Không thể tải danh sách công ty. Vui lòng thử lại!");
+                    }
+                }
+            },
+            columns: [
+                { data: null, width: "4%", render: function (data, type, row, meta) { return meta.row + 1; } },
+                { data: "customerId", width: "13%" },
+                { data: "companyName", width: "13%" },
+                { data: "taxCode", width: "11%" },
+                { data: "companyAccount", width: "12%" },
+                {
+                    data: "accountIssuedDate",
+                    width: "15%",
+                    render: function (data, type, row) {
+                        if (!data) return ""; // Tránh lỗi khi dữ liệu null
+                        let date = new Date(data);
+                        return date.toLocaleDateString("vi-VN"); // Định dạng dd/mm/yyyy
+                    }
+                },
+                {
+                    data: "enddate",
+                    width: "12%",
+                    render: function (data, type, row) {
+                        if (!data) return ""; // Tránh lỗi khi dữ liệu null
+                        let date = new Date(data);
+                        return date.toLocaleDateString("vi-VN"); // Định dạng dd/mm/yyyy
+                    }
+                },
+
+                {
+                    data: "isActive",
+                    width: "12%",
+                    render: function (data, type, row) {
+                        if (!data) {
+                            return `<span class="status-clickable text-danger fw-bold"  style="cursor: pointer;">Không hoạt động</span>`;
+                        }
+                        return "Hoạt động" || "";
+                    }
+                },
+                {
+                    data: "customerType",
+                    width: "12%",
+                    render: function (data, type, row) {
+                        if (!data) {
+                            return "Bình thường";
+                        }
+                        return `<span class="status-clickable text-danger fw-bold"  style="cursor: pointer;">VIP</span>`|| "";
+                    }
+                },
+                {
+                    data: null,
+                    width: "8%",
+                    render: function (data, type, row) {
+                        return `<div class="text-center">
+                                    <i id="BtnUpdate" class="fa-solid fa-calendar-plus text-primary update-btn" style="cursor: pointer; font-size: 1.2rem;" title="Gia hạn" data-id="${row.customerId}"></i></div>`;
+                    }
+                },
+                {
+                    data: null,
+                    width: "8%",
+                    render: function (data, type, row) {
+                        if (row.customerType === false) {
+                            return `<div class="text-center">
+                                    <i id="BtnUpgrade" class="fa-solid fa-arrow-up-right-dots text-success upgrade-btn" style="cursor: pointer;font-size: 1.2rem;" title="Nâng cấp" data-id="${row.customerId}"></i></div>`;
+                        } else {
+                            return '';
+                        }
+                    }
+                }
+
+            ],
+            createdRow: function (row, data, dataIndex) {
+                $(row).data("fullData", data); // Lưu toàn bộ dữ liệu vào row
+
+            },
+
+            columnDefs: [{
+                "defaultContent": "-",
+                "targets": "_all"
+            }]
+        });
+    }
+
+    $(document).ready(function () {
+        $("#searchBtn2").click(function () {
+            var cusid = $("#searchInput").val().trim();
+            if (!cusid) {
+                showErrorModal("Vui lòng nhập thông tin tìm kiếm.");
+                // Gán sự kiện đóng modal vào nút "Đóng"
+                document.getElementById("btnCloseModal").addEventListener("click", function () {
+                    $("#ModalError").modal("hide");
+                });
+                return;
+            }
+
+            $.ajax({
+                url: `/admin/ContractsManagement/GetAllInfor?customerID=${cusid}`,
+                type: "GET",
+                contentType: "application/json; charset=utf-8",
+                success: function (res) {
+                    console.log("Ket qua cua search contract show modal cong ty: ", res.listRequest);
+                    if (res.success && Array.isArray(res.listRequest) && res.listRequest.length > 0) {
+                        var tbody = $("#companyTableBody");
+                        tbody.empty(); // Xóa danh sách cũ
+
+                        res.listRequest.forEach(function (company, index) {
+                            var row = `<tr>
+                                        <td>
+                                            <input type="radio" name="selectedCompany" value="${index}" ${index === 0 ? "checked" : ""}>
+                                        </td>
+                                        <td>${company.customerId}</td>
+                                        <td>${company.companyName}</td>
+                                    </tr>`;
+                            tbody.append(row);
+                        });
+
+                        $("#companyModal").modal("show");
+                    } else {
+                        showErrorModal("Không tìm thấy dữ liệu công ty.");
+                        // Gán sự kiện đóng modal vào nút "Đóng"
+                        document.getElementById("btnCloseModal").addEventListener("click", function () {
+                            $("#ModalError").modal("hide");
+                        });
+                    }
+                },
+                error: function () {
+                    showErrorModal("Lỗi khi tìm kiếm công ty.");
+                    // Gán sự kiện đóng modal vào nút "Đóng"
+                    document.getElementById("btnCloseModal").addEventListener("click", function () {
+                        $("#ModalError").modal("hide");
+                    });
+                }
+            });
+        });
+
+        $("#confirmSelection").click(function () {
+            var selectedIndex = $("input[name='selectedCompany']:checked").val();
+            var selectedIndex = parseInt($("input[name='selectedCompany']:checked").val());
+
+            if (selectedIndex !== undefined) {
+                $.ajax({
+                    url: `/admin/ContractsManagement/GetAllInfor?customerID=${$("#searchInput").val().trim()}`,
+                    type: "GET",
+                    contentType: "application/json; charset=utf-8",
+                    success: function (res) {
+                        if (res.success && Array.isArray(res.listRequest) && res.listRequest.length > selectedIndex) {
+                            var company = res.listRequest[selectedIndex];
+
+                            $("#cName2").val(company.companyName || "");
+                            $("#cId2").val(company.customerId || "");
+                            $("#cTaxCode2").val(company.taxCode || "");
+                            $("#cEmail2").val(company.companyAccount || "");
+                            $("#cPhone2").val(company.cPhoneNumber || "");
+                            $("#cAddress2").val(company.cAddress || "");
+                            $("#aName2").val(company.rootName || "");
+                            $("#aPhone2").val(company.rPhoneNumber || "");
+                            $("#aEmail2").val(company.rootAccount || "");
+                            $("#aGender2").val(company.gender ? "nu" : "nam");
+
+                            $("#aDate2").val(company.dateOfBirth ? company.dateOfBirth.substring(0, 10) : "");
+                            $("#companyModal").modal("hide"); // Đóng modal sau khi chọn
+                        }
+                    }
+                });
+            } else {
+                showErrorModal("Vui lòng chọn một công ty.");
+                // Gán sự kiện đóng modal vào nút "Đóng"
+                document.getElementById("btnCloseModal").addEventListener("click", function () {
+                    $("#ModalError").modal("hide");
+                });
+            }
+        });
+    });
+    //tạo tài khoản
+    function updateTongTien2() {
+        const timeSelect = document.getElementById("timeGiahan2");
+        const serviceType = document.getElementById("serviceType2");
+        const contractType = document.getElementById("cType2");
+
+        if (!timeSelect || !serviceType || !contractType) return;
+
+        const selectedTimeValue = timeSelect.value; // ví dụ "3month"
+        const selectedOption = serviceType.options[serviceType.selectedIndex];
+        const unitPrice = parseFloat(selectedOption.getAttribute('data-price')) || 0; // Lấy giá từ data-price
+        const unitID = selectedOption.getAttribute('value') || ""; // Lấy giá từ data-price
+
+        const selectedContractType = contractType.value;
+
+        if (!selectedTimeValue || !unitID) {
+            document.getElementById("amount2").value = "Vui lòng chọn thời gian";
+            return;
+        }
+
+        const months = parseInt(selectedTimeValue.replace("month", ""));
+        let total = unitPrice * months;
+
+        if (selectedContractType === "vip") {
+            total *= 1.3;
+        }
+        $.ajax({
+            url: `/admin/ContractsManagement/GetListEndow?id=${unitID}`,
+            headers: {
+                "Authorization": "Bearer " + tokenJWT
+            },
+            type: "GET",
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                console.log("Ưu đãi lấy được:", response);
+
+                let bestDiscount = 0;
+                let bestDuration = -1; // để phân biệt ưu đãi null và 0 tháng
+
+                if (Array.isArray(response.listendow) && response.listendow.length > 0) {
+                    const now = new Date();
+                    response.listendow.forEach(function (item) {
+                        const start = new Date(item.startdate);
+                        const end = new Date(item.enddate);
+                        const duration = item.duration; // có thể null
+
+                        if (now >= start && now <= end) {
+                            // Nếu duration == null => hợp lệ cho mọi tháng
+                            if (duration == null || months >= duration) {
+                                if (
+                                    duration == null || // ưu tiên duration null nếu chưa có ưu đãi nào
+                                    duration > bestDuration ||
+                                    (duration === bestDuration && item.discount > bestDiscount)
+                                ) {
+                                    bestDuration = duration ?? 0; // null thì gán 0
+                                    bestDiscount = item.discount;
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Áp dụng giảm giá nếu tìm được ưu đãi phù hợp
+                if (bestDiscount > 0) {
+                    total = total * (1 - bestDiscount / 100);
+                }
+
+                document.getElementById("amount2").value = formatMoney(total);
+            },
+            error: function () {
+                console.error("Không lấy được ưu đãi.");
+                document.getElementById("amount2").value = formatMoney(total);
+            }
+        });
+
+    }
+    // Gắn sự kiện onchange
+    document.getElementById("cType2").addEventListener("change", updateTongTien2);
+    document.getElementById("timeGiahan2").addEventListener("change", updateTongTien2);
+    document.getElementById("serviceType2").addEventListener("change", updateTongTien2);
+
+    function SaveContract() {
+        var cId = document.getElementById("cId2").value.trim();
+        if (!cId) {
+            showError("Vui lòng chọn công ty thêm hợp đồng mới.");
+            return;
+        }
+        var cName = document.getElementById("cName2").value;
+        var cTaxCode = document.getElementById("cTaxCode2").value;
+        var cEmail = document.getElementById("cEmail2").value;
+        var cPhone = document.getElementById("cPhone2").value;
+        var cAddress = document.getElementById("cAddress2").value;
+        var cType = document.getElementById("cType2").value;
+        var ContractNumber = document.getElementById("ContractNumber2").value.trim();
+        var aEmail = document.getElementById("aEmail2").value;
+        var aName = document.getElementById("aName2").value;
+        var aPhone = document.getElementById("aPhone2").value;
+        var aStatus = document.getElementById("aStatus2").value;
+        var aDate = document.getElementById("aDate2").value;
+        var aGender = document.getElementById("aGender2").value;
+        var startDate = document.getElementById("startDate2").value;
+        var endDate = document.getElementById("endDate2").value;
+        var amount = document.getElementById("amount2").value.trim();
+
+        var serviceTypeElement = document.getElementById("serviceType2");
+        var serviceTypeText = "";
+        if (serviceTypeElement && serviceTypeElement.selectedIndex > 0) {
+            serviceTypeText = serviceTypeElement.options[serviceTypeElement.selectedIndex].text;
+        } else {
+            showError("Vui lòng chọn loại dịch vụ.");
+            return;
+        }
+        // var serviceTypeText = serviceTypeElement.options[serviceTypeElement.selectedIndex].text; // Lấy nội dung hiển thị
+        var normalizedAmount = parseFloat(amount.replace(/[^\d]/g, ''));
+
+        var timeGiahanElement = document.getElementById("timeGiahan2");
+        var chooseMonthRaw = timeGiahanElement ? timeGiahanElement.value : "";
+
+        if (!chooseMonthRaw) {
+            showError("Vui lòng chọn thời gian gia hạn.");
+            return;
+
+        }
+
+        var cValues = {
+            CustomerId: cId || "AUTO_GENERATED_ID",
+            CompanyName: cName,
+            TaxCode: cTaxCode,
+            CompanyAccount: cEmail,
+            AccountIssuedDate: new Date().toISOString(),
+            CPhoneNumber: cPhone,
+            CAddress: cAddress,
+            CustomerType: cType.toLowerCase() === "vip",
+            ContractNumber: ContractNumber,
+            ServiceType: serviceTypeText, // Lưu tên hiển thị thay vì ID
+            RootAccount: aEmail,
+            RootName: aName,
+            RPhoneNumber: aPhone,
+            IsActive: aStatus.trim() === "1",
+            DateOfBirth: aDate ? new Date(aDate).toISOString() : null,
+            Gender: aGender === "nu",
+            Startdate: startDate,
+            EndDate: endDate,
+            Amount: normalizedAmount
+        };
+
+
+        var phoneRegex = /^(0\d{9,10})$/; // Số điện thoại bắt đầu bằng số 0, có 10 hoặc 11 chữ số
+        // Biểu thức chính quy kiểm tra email hợp lệ
+        var emailRegex = @Html.Raw("/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/");
+
+        // Kiểm tra mã số thuế (9 chữ số)
+        var taxCodeRegex = /^[a-zA-Z0-9]{9}$/;
+
+
+        if (!phoneRegex.test(cValues.CPhoneNumber)) {
+            showError("Số điện thoại khách hàng không hợp lệ. Phải có 10 chữ số và bắt đầu bằng 0.");
+            return;
+        }
+
+        if (!phoneRegex.test(cValues.RPhoneNumber)) {
+            showError("Số điện thoại người đại diện không hợp lệ. Phải có 10 chữ số và bắt đầu bằng 0.");
+            return;
+        }
+
+        // Kiểm tra định dạng email
+        if (!emailRegex.test(cValues.CompanyAccount)) {
+            showError("Email khách hàng không hợp lệ.");
+            return;
+        }
+
+        if (!emailRegex.test(cValues.RootAccount)) {
+            showError("Email người đại diện không hợp lệ.");
+            return;
+        }
+
+        // Kiểm tra mã số thuế
+        if (!taxCodeRegex.test(cValues.TaxCode)) {
+            showError("Mã số thuế không hợp lệ. Phải có đúng 9 kí tự.");
+            return;
+        }
+        if (startDate >= endDate) {
+            showError("Kiểm tra lại ngày tháng của hợp đồng: Ngày bắt đầu phải nhỏ hơn ngày kết thúc.");
+            return;
+        }
+        if (!cValues.CompanyName || !cValues.TaxCode || !cValues.CompanyAccount || !cValues.CPhoneNumber || !cValues.CAddress || !cValues.RootAccount || !cValues.RootName || !cValues.RPhoneNumber || !cValues.Amount) {
+
+            showError("Vui lòng nhập đầy đủ thông tin.");
+            return;
+        }
+        var StaffId = "@User.FindFirst("StaffId")?.Value";
+
+        var url = `/admin/ContractsManagement/GenerateContract?id=${StaffId}`;
+        var confirmText = "Bạn có chắc muốn thêm hợp đồng không?";
+
+        document.getElementById("contentModalConfirm").innerHTML = confirmText;
+        const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
+        modal.show();
+
+        $("#confirmButton1").off("click").on("click", function () {
+            modal.hide();
+            $.ajax({
+                url: url,
+                type: 'POST',
+                headers: {
+                    "Authorization": "Bearer " + tokenJWT
+                },
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(cValues),
+                success: function (response) {
+                    if (response.success) {
+                        document.getElementById("contentModalSuccess").innerHTML = "Thêm tài khoản thành công";
+                        $("#ModalSuccess").modal("show");
+                        refresh();
+                        var keyword = $('input[type="text"]').val();
+                        var category = $('select').val();
+                        init(keyword, category);
+                        // Gọi sự kiện "Quay lại" để trở về danh sách
+                        backBtn.click();
+                    }
+                },
+                error: function (xhr) {
+                    let errorMessage = "Lỗi không xác định.";
+                    if (xhr.responseJSON) {
+                        if (Array.isArray(xhr.responseJSON.message) && xhr.responseJSON.message.length > 0) {
+                            errorMessage = xhr.responseJSON.message.join("<br>");
+                        } else if (typeof xhr.responseJSON.message === "string" && xhr.responseJSON.message.length > 0) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                    }
+                    $("#contentModalError").html(errorMessage);
+                    $("#ModalError").modal("show");
+                    // Gán sự kiện đóng modal vào nút "Đóng"
+                    document.getElementById("btnCloseModal").addEventListener("click", function () {
+                        $("#ModalError").modal("hide");
+                    });
+                }
+            });
+        });
+    }
+
+    let listServiceData = []; // Biến toàn cục để lưu danh sách dịch vụ
+
+    // Khi click nút "Gia hạn"
+    $("#listCompany").on("click", ".update-btn", function () {
+        var rowData = $(this).closest("tr").data("fullData"); // Lấy dữ liệu từ hàng
+
+        if (rowData) {
+            $("#cName").val(rowData.companyName);
+            $("#cId").val(rowData.customerId.trim());
+            $("#cTaxCode").val(rowData.taxCode);
+            $("#cEmail").val(rowData.companyAccount);
+            $("#cPhone").val(rowData.cPhoneNumber || "");
+            $("#cAddress").val(rowData.cAddress || "");
+            $("#cType").val(rowData.customerType ? "vip" : "normal");
+
+            $("#ContractNumber").val(rowData.contractNumber);
+
+            $("#serviceType").val(rowData.serviceType || "");
+            $("#aStatus").val(rowData.isActive ? "1" : "0");
+            $("#startDate").val(rowData.startdate ? rowData.startdate.substring(0, 10) : "");
+            $("#endDate").val(rowData.enddate ? rowData.enddate.substring(0, 10) : "");
+
+            const serviceTypeOfCompany = rowData.serviceType; // Lưu serviceType của công ty
+
+            // Gọi API lấy danh sách dịch vụ
+            $.ajax({
+                url: `/admin/account/GetListServiceID`,
+                headers: {
+                    "Authorization": "Bearer " + tokenJWT
+                },
+                type: "GET",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    console.log("List dịch vụ ở form gia hạn", data);
+
+                    listServiceData = data.listRegu || [];
+
+                    const matchedService = listServiceData.find(function (service) {
+                        return service.serviceTypeNames === rowData.serviceType;
+                    });
+
+                    if (matchedService) {
+                        $("#serviceType").val(matchedService.serviceTypeNames);
+                        $("#unitPriceHidden").val(matchedService.price);
+                        $("#unitIDHidden").val(matchedService.serviceGroupid);
+                    } else {
+                            showError("Không tìm thấy dịch vụ phù hợp");
+
+                    }
+
+                    updateTongTien();
+                },
+                error: function () {
+                    showError("Không lấy được danh sách loại dịch vụ!");
+                }
+            });
+        }
+    });
+
+    function updateTongTien() {
+        const timeSelect = document.getElementById("timeGiahan");
+        const unitPriceHidden = document.getElementById("unitPriceHidden");
+        const unitIDHidden = document.getElementById("unitIDHidden");
+        const cType = document.getElementById("cType");
+
+        if (!timeSelect || !unitPriceHidden || !unitIDHidden || !cType) return;
+
+        const selectedTimeValue = timeSelect.value; // ví dụ "3month"
+        const unitPrice = parseFloat(unitPriceHidden.value) || 0; // Lấy giá từ input ẩn
+        const unitID = unitIDHidden.value || "";
+        const selectedContractType = cType.value;
+
+        if (!selectedTimeValue || !selectedContractType) {
+            document.getElementById("amount").value = "Vui lòng chọn thời gian";
+            return;
+        }
+
+        const months = parseInt(selectedTimeValue.replace("month", ""));
+        let total = unitPrice * months;
+
+        // Áp dụng cộng thêm 30% nếu là vip
+        if (selectedContractType === "vip") {
+            total *= 1.3;
+        }
+        $.ajax({
+            url: `/admin/ContractsManagement/GetListEndow?id=${unitID}`,
+            headers: {
+                "Authorization": "Bearer " + tokenJWT
+            },
+            type: "GET",
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                console.log("Ưu đãi lấy được:", response);
+
+                let bestDiscount = 0;
+                let bestDuration = -1;
+
+                if (Array.isArray(response.listendow) && response.listendow.length > 0) {
+                    const now = new Date();
+                    response.listendow.forEach(function (item) {
+                        const start = new Date(item.startdate);
+                        const end = new Date(item.enddate);
+                        const duration = item.duration; // có thể null
+
+                        if (now >= start && now <= end) {
+                            if (duration == null || months >= duration) {
+                                if (
+                                    duration == null ||
+                                    duration > bestDuration ||
+                                    (duration === bestDuration && item.discount > bestDiscount)
+                                ) {
+                                    bestDuration = duration ?? 0;
+                                    bestDiscount = item.discount;
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Áp dụng giảm giá nếu tìm được
+                if (bestDiscount > 0) {
+                    total = total * (1 - bestDiscount / 100);
+                }
+
+                document.getElementById("amount").value = formatMoney(total);
+            },
+            error: function () {
+                console.error("Không lấy được ưu đãi.");
+                document.getElementById("amount").value = formatMoney(total);
+            }
+        });
+    }
+
+    // Gắn sự kiện onchange
+    document.getElementById("timeGiahan").addEventListener("change", updateTongTien);
+
+    function Saveextend() {
+        var cId = document.getElementById("cId").value.trim();
+        var ContractNumber = document.getElementById("ContractNumber").value.trim();
+        var amount = document.getElementById("amount").value.trim();
+        var startDate = document.getElementById("startDate").value;
+        var endDate = document.getElementById("endDate").value;
+
+        var serviceTypeText = document.getElementById("serviceType").value; // Lấy trực tiếp giá trị từ input
+
+        var timeGiahanElement = document.getElementById("timeGiahan");
+        var chooseMonthRaw = timeGiahanElement ? timeGiahanElement.value : "";
+
+        if (startDate >= endDate) {
+            showError("Kiểm tra lại ngày tháng của hợp đồng: Ngày bắt đầu phải nhỏ hơn ngày kết thúc.");
+            return;
+        }
+        if (!chooseMonthRaw) {
+            showError("Vui lòng chọn thời gian gia hạn.");
+            return;
+
+        }
+
+        var chooseMonth = 0;
+        if (chooseMonthRaw.includes("month")) {
+            chooseMonth = parseInt(chooseMonthRaw.replace("month", ""));
+        }
+        console.log("tháng gia hạn", chooseMonth);
+        var normalizedAmount = parseFloat(amount.replace(/[^\d]/g, ''));
+        var cValues = {
+            CustomerId: cId || "AUTO_GENERATED_ID",
+            ContractNumber: ContractNumber,
+            Amount: normalizedAmount,
+            Startdate: startDate,
+            Enddate: endDate,
+            ServiceType: serviceTypeText,
+            chooseMonth: chooseMonth,
+        };
+        console.log("lưu gia hạn: ", cValues)
+        var StaffId = "@User.FindFirst("StaffId")?.Value";
+        document.getElementById("contentModalConfirm").innerHTML = "Bạn có chắc chắn muốn gia hạn hợp đồng này không?";
+        const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
+        modal.show();
+
+        $("#confirmButton1").off("click").on("click", function () {
+            modal.hide();
+            $.ajax({
+                url: `/admin/ContractsManagement/GenerateContractExtend?id=${StaffId}`,
+                type: 'POST',
+                headers: {
+                    "Authorization": "Bearer " + tokenJWT
+                },
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(cValues),
+                success: function (response) {
+                    if (response.success) {
+                        document.getElementById("contentModalSuccess").innerHTML = "Tạo hợp đồng Gia hạn thành công";
+                        $("#ModalSuccess").modal("show");
+                        refresh();
+                        init();
+                        backBtn.click();
+                    }
+                },
+                error: function (xhr) {
+                    let errorMessage = "Lỗi không xác định.";
+                    if (xhr.responseJSON) {
+                        if (Array.isArray(xhr.responseJSON.message) && xhr.responseJSON.message.length > 0) {
+                            errorMessage = xhr.responseJSON.message.join("<br>");
+                        } else if (typeof xhr.responseJSON.message === "string" && xhr.responseJSON.message.length > 0) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                    }
+                    $("#contentModalError").html(errorMessage);
+                    $("#ModalError").modal("show");
+                    // Gán sự kiện đóng modal vào nút "Đóng"
+                    document.getElementById("btnCloseModal").addEventListener("click", function () {
+                        $("#ModalError").modal("hide");
+                    });
+                }
+            });
+        });
+    }
+
+    //nâng cấp
+    let listServiceData3 = [];
+    $("#listCompany").on("click", ".upgrade-btn", function () {
+        var rowData = $(this).closest("tr").data("fullData"); // Lấy dữ liệu từ hàng
+
+        if (rowData) {
+            $("#cName3").val(rowData.companyName);
+            $("#cId3").val(rowData.customerId.trim());
+            $("#cTaxCode3").val(rowData.taxCode);
+            $("#cEmail3").val(rowData.companyAccount);
+            $("#cPhone3").val(rowData.cPhoneNumber || "");
+            $("#cAddress3").val(rowData.cAddress || "");
+            $("#cType3").val(rowData.customerType ? "vip" : "normal");
+
+            $("#ContractNumber3").val(rowData.contractNumber);
+
+            $("#serviceType3").val(rowData.serviceType || "");
+            $("#aStatus3").val(rowData.isActive ? "1" : "0");
+            $("#startDate3").val(rowData.startdate ? rowData.startdate.substring(0, 10) : "");
+            $("#endDate3").val(rowData.enddate ? rowData.enddate.substring(0, 10) : "");
+
+            const serviceTypeOfCompany = rowData.serviceType3; // Lưu serviceType của công ty
+
+            // Gọi API lấy danh sách dịch vụ
+            $.ajax({
+                url: `/admin/account/GetListServiceID`,
+                headers: {
+                    "Authorization": "Bearer " + tokenJWT
+                },
+                type: "GET",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    console.log("List dịch vụ ở form nâng cấp", data);
+
+                    listServiceData3 = data.listRegu || [];
+
+                    const matchedService = listServiceData3.find(function (service) {
+                        return service.serviceTypeNames === rowData.serviceType;
+                    });
+
+                    if (matchedService) {
+                        $("#serviceType3").val(matchedService.serviceTypeNames);
+                        $("#unitPriceHidden3").val(matchedService.price);
+                        $("#unitIDHidden3").val(matchedService.serviceGroupid);
+
+                    } else {
+                        showError("Không tìm thấy dịch vụ phù hợp");
+                    }
+
+                    updateTongTien3();
+                },
+                error: function () {
+                    showError("Không lấy được danh sách loại dịch vụ!");
+                }
+            });
+        }
+    });
+
+    function updateTongTien3() {
+        const unitPriceHidden3 = document.getElementById("unitPriceHidden3");
+        const unitIDHidden3 = document.getElementById("unitIDHidden3");
+
+        const endDateEl = document.getElementById("endDate3");
+        const customerTypeEl = document.getElementById("cType3");
+        const amountEl = document.getElementById("amount3");
+
+        if (!endDateEl || !customerTypeEl || !amountEl || !unitPriceHidden3 || !unitIDHidden3) return;
+
+        // Kiểm tra loại tài khoản
+        const customerType = customerTypeEl.value; // 'normal' hoặc 'vip'
+
+        if (customerType !== "vip") {
+            amountEl.value = ""; // Nếu chưa chọn VIP thì không tính tiền
+            return;
+        }
+
+        const endDate = new Date(endDateEl.value);
+        const today = new Date();
+
+        // Tính số tháng chính xác giữa today và endDate
+        let months = (endDate.getFullYear() - today.getFullYear()) * 12 + (endDate.getMonth() - today.getMonth());
+
+        // Nếu ngày kết thúc nằm ở phía sau trong tháng thì +1
+        if (endDate.getDate() > today.getDate()) {
+            months += 1;
+        }
+
+        if (months <= 0) {
+            amountEl.value = "Dịch vụ đã hết hạn";
+            return;
+        }
+
+        const unitPrice3 = parseFloat(unitPriceHidden3.value);
+        const unitID3 = unitIDHidden3.value || "";
+
+        if (isNaN(unitPrice3)) {
+            amountEl.value = "Không có giá dịch vụ hợp lệ";
+            return;
+        }
+
+        let total = unitPrice3 * months * 0.3; // Áp dụng 30% phụ phí
+
+
+        $.ajax({
+            url: `/admin/ContractsManagement/GetListEndow?id=${unitID3}`,
+            headers: {
+                "Authorization": "Bearer " + tokenJWT
+            },
+            type: "GET",
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                console.log("Ưu đãi lấy được:", response);
+
+                let bestDiscount = 0;
+                let bestDuration = -1;
+
+                if (Array.isArray(response.listendow) && response.listendow.length > 0) {
+                    const now = new Date();
+                    response.listendow.forEach(function (item) {
+                        const start = new Date(item.startdate);
+                        const end = new Date(item.enddate);
+                        const duration = item.duration; // có thể null
+
+                        if (now >= start && now <= end) {
+                            if (duration == null || months >= duration) {
+                                if (
+                                    duration == null ||
+                                    duration > bestDuration ||
+                                    (duration === bestDuration && item.discount > bestDiscount)
+                                ) {
+                                    bestDuration = duration ?? 0;
+                                    bestDiscount = item.discount;
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Áp dụng giảm giá nếu tìm được
+                if (bestDiscount > 0) {
+                    total = total * (1 - bestDiscount / 100);
+                }
+
+                document.getElementById("amount3").value = formatMoney(total);
+            },
+            error: function () {
+                console.error("Không lấy được ưu đãi.");
+                document.getElementById("amount3").value = formatMoney(total);
+            }
+        });
+    }
+
+    function Saveupgrade() {
+        var cId = document.getElementById("cId3").value.trim();
+        var ContractNumber = document.getElementById("ContractNumber3").value.trim();
+        var amount = document.getElementById("amount3").value.trim();
+
+        var startDate = document.getElementById("startDate3").value;
+        var endDate = document.getElementById("endDate3").value;
+        var serviceTypeText = document.getElementById("serviceType3").value; // Lấy trực tiếp giá trị từ input
+        console.log(startDate +" , " +endDate);
+        var customertype = document.getElementById("cType3").value.trim(); // Lấy giá trị chuỗi: "vip" hoặc "bình thường"
+
+        // Kiểm tra nếu là VIP, gán true, ngược lại gán false
+        var isVip = customertype === "vip" ? true : false;
+        if (!isVip) {
+            showError("Không thể chỉnh gói nâng cấp từ vip thành bình thường.");
+            return;
+
+        }
+
+        if (startDate >= endDate) {
+            showError("Kiểm tra lại ngày tháng của hợp đồng: Ngày bắt đầu phải nhỏ hơn ngày kết thúc.");
+            return;
+        }
+        var normalizedAmount = parseFloat(amount.replace(/[^\d]/g, ''));
+        var cValues = {
+            CustomerId: cId || "AUTO_GENERATED_ID",
+            ContractNumber: ContractNumber,
+            Startdate: startDate,
+            Enddate: endDate,
+            Amount: normalizedAmount,
+            ServiceType: serviceTypeText,
+            Customertype: isVip // Thêm thuộc tính Customertype
+        };
+
+        console.log("lưu nâng cấp: ", cValues);
+
+        var StaffId = "@User.FindFirst("StaffId")?.Value";
+        document.getElementById("contentModalConfirm").innerHTML = "Bạn có chắc chắn muốn nâng cấp hợp đồng này không?";
+        const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
+        modal.show();
+
+        $("#confirmButton1").off("click").on("click", function () {
+            modal.hide();
+            $.ajax({
+                url: `/admin/ContractsManagement/GenerateContractUpgrade?id=${StaffId}`,
+                type: 'POST',
+                headers: {
+                    "Authorization": "Bearer " + tokenJWT // Kiểm tra xem tokenJWT có giá trị không
+                },
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(cValues),
+                success: function (response) {
+                    if (response.success) {
+                        document.getElementById("contentModalSuccess").innerHTML = "Tạo hợp đồng nâng cấp thành công";
+                        $("#ModalSuccess").modal("show");
+                        refresh();
+                        init();
+                        backBtn3.click();
+                    }
+                },
+                error: function (xhr) {
+                    let errorMessage = "Lỗi không xác định.";
+                    if (xhr.responseJSON) {
+                        if (Array.isArray(xhr.responseJSON.message) && xhr.responseJSON.message.length > 0) {
+                            errorMessage = xhr.responseJSON.message.join("<br>");
+                        } else if (typeof xhr.responseJSON.message === "string" && xhr.responseJSON.message.length > 0) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                    }
+                    $("#contentModalError").html(errorMessage);
+                    $("#ModalError").modal("show");
+                    // Gán sự kiện đóng modal vào nút "Đóng"
+                    document.getElementById("btnCloseModal").addEventListener("click", function () {
+                        $("#ModalError").modal("hide");
+                    });
+                }
+            });
+        });
+    }
+
+    function showError(message) {
+        document.getElementById("contentModalError").innerText = message;
+
+        // Khởi tạo modal bằng Bootstrap 5
+        var errorModal = new bootstrap.Modal(document.getElementById("ModalError"), {
+            keyboard: true, // Cho phép bấm phím ESC để đóng
+            backdrop: 'static' // Không đóng modal khi bấm ngoài
+        });
+        // Hiển thị modal
+        errorModal.show();
+        // Gán sự kiện đóng modal vào nút "Đóng"
+        document.getElementById("btnCloseModal").addEventListener("click", function () {
+            errorModal.hide();
+        });
+    }
+    // Hàm định dạng tiền
+    function formatMoney(number) {
+        return number.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
+    }
+    function refresh() {
+        document.getElementById("cId").value = "";
+        document.getElementById("cName").value = "";
+        document.getElementById("cTaxCode").value = "";
+        document.getElementById("cEmail").value = "";
+        document.getElementById("cPhone").value = "";
+        document.getElementById("cAddress").value = "";
+        document.getElementById("cType").value = "normal";
+        document.getElementById("serviceType").value = "doi-tac";
+        document.getElementById("ContractNumber").value = "";
+
+        document.getElementById("startDate").value = "";
+        document.getElementById("endDate").value = "";
+        document.getElementById("aStatus").value = "1";
+        document.getElementById("timeGiahan").value = "";
+        document.getElementById("amount").value = "";
+        initialEndDate = null;
+
+        document.getElementById("cId2").value = "";
+        document.getElementById("cName2").value = "";
+        document.getElementById("cTaxCode2").value = "";
+        document.getElementById("cEmail2").value = "";
+        document.getElementById("cPhone2").value = "";
+        document.getElementById("cAddress2").value = "";
+        document.getElementById("cType2").value = "normal";
+        document.getElementById("serviceType2").value = "doi-tac";
+        document.getElementById("ContractNumber2").value = "";
+
+
+        document.getElementById("startDate2").value = "";
+        document.getElementById("endDate2").value = "";
+        document.getElementById("aStatus2").value = "1";
+        document.getElementById("timeGiahan2").value = "";
+        document.getElementById("amount2").value = "";
+        document.getElementById("aDate2").value = "";
+        document.getElementById("aPhone2").value = "";
+        document.getElementById("aGender2").value = "nam";
+        document.getElementById("aName2").value = "";
+        document.getElementById("aEmail2").value = "";
+
+        document.getElementById("cId3").value = "";
+        document.getElementById("cName3").value = "";
+        document.getElementById("cTaxCode3").value = "";
+        document.getElementById("cEmail3").value = "";
+        document.getElementById("cPhone3").value = "";
+        document.getElementById("cAddress3").value = "";
+        document.getElementById("cType3").value = "normal";
+        document.getElementById("serviceType3").value = "doi-tac";
+        document.getElementById("ContractNumber3").value = "";
+
+        document.getElementById("startDate3").value = "";
+        document.getElementById("endDate3").value = "";
+        document.getElementById("aStatus3").value = "1";
+        document.getElementById("amount3").value = "";
+
+    }
+    function showErrorModal(message) {
+        $("#contentModalError").text(message);
+        $("#ModalError").modal("show");
+    }
+</script>

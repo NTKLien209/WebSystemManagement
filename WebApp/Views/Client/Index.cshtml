@@ -1,0 +1,1042 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .flex-shrink-0 {
+        height: 60px;
+    }
+    /* Khi một hàng có lớp row-clicked */
+    #listRe tr.row-clicked {
+        background-color: #e0e0e0; /* Màu nền xám */
+    }
+
+        /* Viền đậm màu cho ô */
+        #listRe tr.row-clicked td {
+            border: 1px solid #999999;
+        }
+
+    .tablechild {
+        background-color: #E0F7FA; /* Màu nền xanh dương pastel rất nhạt */
+        border: 1px solid #00008B; /* Viền xanh đậm */
+    }
+
+        .tablechild th, .tablechild td {
+            border: 1px solid #00008B; /* Viền xanh đậm */
+            background-color: #E0F7FA; /* Màu nền xanh dương pastel rất nhạt */
+        }
+
+        .tablechild th {
+            background-color: #e0e94; /* Màu nền xám cho tiêu đề */
+        }
+    .hidden {
+        display: none !important;
+    }
+
+    .modal-lg {
+        max-width: 900px;
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        font-size: 16px;
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+    }
+
+        .detail-item label {
+            min-width: 40%;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .detail-item span {
+            font-size: 16px;
+            font-weight: bold;
+            color: #007bff;
+            margin-left: 10px;
+        }
+
+    .modal-header {
+        background: #007bff;
+        color: white;
+    }
+
+    #createrequestBtn {
+        width: 200px !important; /* Điều chỉnh chiều rộng */
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+    /* Đảm bảo mỗi ô có độ rộng hợp lý */
+#listRe th, #listRe td {
+    padding: 5px 10px; /* Giảm khoảng cách giữa các ô */
+    text-align: left;
+    vertical-align: bottom; /* Đặt căn chỉnh dọc cho các ô, thay từ middle sang bottom */
+    border: 1px solid #e3e3e3;
+    white-space: nowrap; /* Ngăn không cho văn bản xuống dòng */
+    overflow: hidden;
+    text-overflow: ellipsis; /* Cắt văn bản dài nếu không đủ không gian */
+    word-wrap: break-word; /* Cho phép bẻ dòng trong các ô dài mà không bị tràn */
+}
+
+/* Đặt chiều rộng của các cột hợp lý */
+#listRe .maYeuCau {
+    width: 100px; /* Bạn có thể điều chỉnh kích thước này theo nhu cầu */
+}
+
+#listRe .tenCongTy {
+    width: 160px; /* Giới hạn chiều rộng cho tên công ty */
+}
+
+#listRe .loaiHoTro, #listRe .loaiDichVu {
+    width: 120px; /* Giới hạn chiều rộng cho loại hỗ trợ */
+}
+
+#listRe .soHopDong {
+    width: 150px; /* Giới hạn chiều rộng cho số hợp đồng */
+}
+
+#listRe .trangThai, #listRe .ngayTao {
+    width: 160px; /* Giới hạn chiều rộng cho trạng thái và ngày tạo */
+}
+
+/* Cải thiện giao diện bảng khi có nội dung dài */
+#listRe tbody tr {
+    word-wrap: break-word; /* Cho phép bẻ dòng trong các ô dài */
+}
+
+#listRe tbody tr:hover {
+    background-color: #f9f9f9;
+    cursor: pointer;
+}
+
+/* Giảm khoảng cách giữa dòng tiêu đề và các hàng dữ liệu */
+#listRe th {
+    padding-top: 3px; /* Giảm khoảng cách trên tiêu đề */
+    padding-bottom: 3px; /* Giảm khoảng cách dưới tiêu đề */
+    text-align: center; /* Căn giữa văn bản tiêu đề */
+    background-color: #f1f1f1; /* Đặt màu nền cho tiêu đề */
+    font-weight: bold; /* Làm đậm các tiêu đề */
+}
+
+/* Các phần tử trong bảng có thể điều chỉnh theo nhu cầu */
+#listRe td {
+    font-size: 14px;
+}
+
+/* Thêm hiệu ứng hover cho các hàng trong bảng */
+#listRe tbody tr:hover {
+    background-color: #e7e7e7;
+    cursor: pointer;
+}
+
+/* Đảm bảo không bị tràn khi có văn bản dài */
+#listRe td {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+    .star-icon-disabled {
+        pointer-events: none;
+    }
+</style>
+<body>
+    <div id="listRequestContainer" class="container-fluid d-flex flex-column vh-100">
+        <div class="row flex-shrink-0" >
+            <div class="col-12">
+                <div class="card p-2">
+                    <form class="d-flex align-items-center w-100" style="gap: 10px;">
+                        <button id="createrequestBtn" class="btn btn-danger btn-sm  px-3" style="padding: 5px;" onclick="getInfor()">
+                        👤 Tạo yêu cầu</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mục hiển thị danh sách -->
+        <div class="row flex-grow-1 overflow-auto">
+            <div class="col-12">
+                <div class="card p-3 h-100">
+                    <div class="table-responsive h-100">
+                        <table id="listRe" class="table table-striped table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>More</th>
+                                    <th>Mã yêu cầu </th>
+                                    <th>Số hợp đồng</th>
+                                    <th>Loại hỗ trợ</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Chi tiết</th>
+                                    <th>Đánh giá</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Thêm các dòng khác tương tự -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="createRequestContainer" class="container-fluid d-flex flex-column vh-100" style="display: none;">
+        <div class="row flex-shrink-0" >
+            <div class="col-12">
+                <div class="card p-2">
+                    <form class="d-flex align-items-center w-100" style="gap: 10px;">
+                        <button id="backBtn" class="btn btn-secondary btn-sm px-3">
+                            🔙 Quay lại
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="row flex-grow-1 overflow-auto">
+            <!-- Form bên trái -->
+            <div class="col-md-6">
+                <div class="card-body">
+                    <h4>THÔNG TIN CÔNG TY</h4>
+                    <form>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Tên công ty:</label>
+                            <input type="text" class="form-control w-75" id="cName" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Mã khách hàng:</label>
+                            <input type="text" class="form-control w-75" id="cId" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Mã số thuế:</label>
+                            <input type="text" class="form-control w-75" id="cTaxCode" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Email:</label>
+                            <input type="email" class="form-control w-75" id="cEmail" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Số điện thoại:</label>
+                            <input type="text" class="form-control w-75 phone-input" id="cPhone" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Địa chỉ:</label>
+                            <input type="text" class="form-control w-75" id="cAddress" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Phân loại:</label>
+                            <input type="text" class="form-control w-75" id="cType" readonly>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Form bên phải -->
+            <div class="col-md-6">
+                <div class="card-body">
+                    <h4>THÔNG TIN TÀI KHOẢN ROOT</h4>
+                    <form>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Họ và tên:</label>
+                            <input type="text" class="form-control w-75" id="aName" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Số điện thoại:</label>
+                            <input type="text" class="form-control w-75 phone-input" id="aPhone" readonly>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Email:</label>
+                            <input type="email" class="form-control w-75" id="aEmail" readonly>
+                        </div>
+
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">Loại hỗ trợ:</label>
+                            <select class="form-control w-75" id="Support" name="Support">
+                                <option value="Kythuat">Hỗ trợ Kỹ thuật</option>
+                                <option value="Cuocphi">Hỗ trợ Cước phí</option>
+                                <option value="Capnhat">Cập nhật hợp đồng, dịch vụ</option>
+                                <option value="Baohanh">Bảo hành thiết bị</option>
+                            </select>
+                        </div>
+                        <div class="form-group d-flex align-items-center">
+                            <label class="w-25">
+                                Mô tả yêu cầu: <span style="color: red;">*</span>
+                            </label>
+                            <textarea class="form-control w-75" id="descriptionOfRequest" style="height: 150px; resize: vertical; overflow-y: auto;"></textarea>
+                        </div>
+                    </form>
+                    <button id="createAccount" class="btn btn-danger btn-sm px-3" onclick="Save()">Tạo yêu cầu</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+<!-- Modal hiển thị chi tiết với 2 cột -->
+<div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Chi tiết yêu cầu</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="detail-item"><label>Mã yêu cầu:</label> <span id="reqId"></span></div>
+                        <div class="detail-item"><label>Loại hỗ trợ:</label> <span id="reqSupport"></span></div>
+                        <div class="detail-item"><label>Trạng thái:</label> <span id="reqStatus"></span></div>
+                        <div class="detail-item"><label>Ngày yêu cầu:</label> <span id="reqDate"></span></div>
+                        <div class="detail-item"><label>Mô tả:</label> <span id="reqDescription"></span></div>
+                        <div class="detail-item"><label>Mã khách hàng:</label> <span id="reqCustomerId"></span></div>
+                        <div class="detail-item"><label>Tên công ty:</label> <span id="reqCompanyName"></span></div>
+                        <div class="detail-item"><label>Mã số thuế:</label> <span id="reqTaxCode"></span></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-item"><label>Tài khoản công ty:</label> <span id="reqCompanyAccount"></span></div>
+                        <div class="detail-item"><label>Số điện thoại:</label> <span id="reqPhone"></span></div>
+                        <div class="detail-item"><label>Địa chỉ:</label> <span id="reqAddress"></span></div>
+                        <div class="detail-item"><label>Loại khách hàng:</label> <span id="reqCustomerType"></span></div>
+                        <div class="detail-item"><label>Loại dịch vụ:</label> <span id="reqServiceType"></span></div>
+                        <div class="detail-item"><label>Số hợp đồng:</label> <span id="reqContractNumber"></span></div>
+                        <div class="detail-item"><label>Tài khoản gốc:</label> <span id="reqRootAccount"></span></div>
+                        <div class="detail-item"><label>Tên tài khoản gốc:</label> <span id="reqRootName"></span></div>
+                        <div class="detail-item"><label>SĐT gốc:</label> <span id="reqRootPhone"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal confirm -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="xacNhanModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="xacNhanModalLabel">Xác nhận hành động</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <span class="" id="contentModalConfirm"></span>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal"> Đóng </button>
+                <button type="button" class="btn btn-primary" id="confirmButton1">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal success-->
+<div class="modal fade" id="ModalSuccess" tabindex="-1" role="dialog" aria-labelledby="ModalSuccess" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-body text-center bg-green">
+                <span id="contentModalSuccess"></span>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal thông báo lỗi -->
+<div class="modal fade" id="ModalError" tabindex="-1" aria-labelledby="ModalErrorLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="ModalErrorLabel">Lỗi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="contentModalError"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="btnCloseModal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal đánh giá -->
+<div class="modal fade" id="evaluateModal" tabindex="-1" aria-labelledby="evaluateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Đánh giá dịch vụ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <form id="evaluateForm">
+                    <div id="ratingFields"></div>
+
+                    <div class="mb-3 mt-4">
+                        <label class="form-label"><strong>Đánh giá</strong></label>
+                        <textarea id="evaluateComment" class="form-control" rows="5" style="resize: none; overflow-y: auto; overflow-x: hidden;"
+                                  placeholder="Viết nội dung đánh giá ở đây (>3 ký tự và <1000 ký tự)"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="btnCloseModal1">Đóng</button>
+                <button type="button" class="btn btn-primary" id="submitEvaluation">Gửi đánh giá</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        console.log("DOM đã tải xong!");
+
+        const listRequestContainer = document.getElementById("listRequestContainer");
+        const createRequestContainer = document.getElementById("createRequestContainer");
+        const createrequestBtn = document.getElementById("createrequestBtn");
+        const backBtn = document.getElementById("backBtn");
+
+        console.log("listRequestContainer:", listRequestContainer);
+        console.log("createRequestContainer:", createRequestContainer);
+        console.log("createrequestBtn:", createrequestBtn);
+        console.log("backBtn:", backBtn);
+
+        // Ẩn form tạo yêu cầu mặc định
+        createRequestContainer.classList.add("hidden");
+
+        // Khi click "Tạo tài khoản"
+        createrequestBtn.addEventListener("click", function (event) {
+            event.preventDefault(); // Ngăn chặn load lại trang nếu là <button>
+            console.log("Nhấn Tạo yêu cầu!");
+            listRequestContainer.classList.add("hidden");
+            createRequestContainer.classList.remove("hidden");
+            refresh();
+        });
+
+        // Khi click "Quay lại"
+        backBtn.addEventListener("click", function (event) {
+            event.preventDefault(); // Ngăn chặn load lại trang nếu là <button>
+            console.log("Nhấn Quay lại!");
+            listRequestContainer.classList.remove("hidden");
+            createRequestContainer.classList.add("hidden");
+            init();
+            refresh();
+
+        });
+
+    });
+
+    $(document).ready(function () {
+        init();
+    });
+  
+    //lấy thông tin tạo yêu cầu
+    function getInfor() {
+        var userId = "@User.FindFirst("CustomerId")?.Value";
+        var Contractnumber = "@User.FindFirst("Contractnumber")?.Value";
+        var cValues = {
+            Contractnumber: Contractnumber,
+            CustomerId: userId,
+        };
+        $.ajax({
+            url: `/client/GetAllInfor`, // Truyền tham số qua query string
+            type: "POST",
+            dataType: "json",
+            contentType: "application/json; charset=utf-8",
+
+            data: JSON.stringify(cValues),
+            success: function (res) {
+                console.log("API Response:", res.listRequest);
+
+                if (res.success && Array.isArray(res.listRequest) && res.listRequest.length > 0) {
+                    var company = res.listRequest[0]; // Lấy phần tử đầu tiên
+
+                    // Gán dữ liệu vào form thông tin công ty
+                    $("#cName").val(company.companyName || "");
+                    $("#cId").val(company.customerId || "");
+                    $("#cTaxCode").val(company.taxCode || "");
+                    $("#cEmail").val(company.companyAccount || "");
+                    $("#cPhone").val(company.cPhoneNumber || "");
+                    $("#cAddress").val(company.cAddress || "");
+                    $("#cType").val(company.customerType ? "Vip" : "Bình thường");
+
+
+                    // Gán dữ liệu vào form thông tin tài khoản root
+                    $("#aName").val(company.rootName || "");
+                    $("#aPhone").val(company.rPhoneNumber || "");
+                    $("#aEmail").val(company.rootAccount || "");
+                } else {
+                    showErrorModal("Không tìm thấy dữ liệu công ty.");
+                    // Gán sự kiện đóng modal vào nút "Đóng"
+                    document.getElementById("btnCloseModal").addEventListener("click", function () {
+                        $("#ModalError").modal("hide");
+                    });
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("Lỗi khi lấy dữ liệu:", error);
+                showErrorModal("Không thể tải danh sách công ty. Vui lòng thử lại!");
+                // Gán sự kiện đóng modal vào nút "Đóng"
+                document.getElementById("btnCloseModal").addEventListener("click", function () {
+                    $("#ModalError").modal("hide");
+                });
+            }
+        });
+    }
+
+    function Save() {
+        var userId = "@User.FindFirst("CustomerId")?.Value";
+        var Contractnumber = "@User.FindFirst("Contractnumber")?.Value";
+
+        var descriptionOfRequest = document.getElementById("descriptionOfRequest").value.trim();
+        // Lấy text của option đang chọn
+        // Kiểm tra nếu mô tả yêu cầu trống
+        if (!descriptionOfRequest) {
+            showErrorModal("Vui lòng mô tả yêu cầu của bạn.");
+            // Gán sự kiện đóng modal vào nút "Đóng"
+            document.getElementById("btnCloseModal").addEventListener("click", function () {
+                $("#ModalError").modal("hide");
+            });
+            return;
+        }
+        var selectElement = document.getElementById("Support");
+        var Support = selectElement.options[selectElement.selectedIndex].text.trim();
+        var requirementsStatus = "0";
+        var dateOfRequest = new Date().toISOString();
+        var cValues = {
+            Support: Support,
+            RequirementsStatus: requirementsStatus,
+            DateOfRequest: dateOfRequest,
+            DescriptionOfRequest : descriptionOfRequest,
+            Contractnumber: Contractnumber,
+            CustomerId : userId,
+
+        };
+        document.getElementById("contentModalConfirm").innerHTML;
+        const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
+        modal.show();
+
+        $("#confirmButton1").off("click").on("click", function () {
+            modal.hide();
+            $.ajax({
+                url: "/Client/Insert",
+                type: 'POST',
+                
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(cValues),
+                success: function (response) {
+                    if (response.success) {
+                        document.getElementById("contentModalSuccess").innerHTML = "Tạo yêu cầu thành công";
+                        $("#ModalSuccess").modal("show");
+                        refresh();
+                        init();
+                        backBtn.click();
+                    }
+                },
+                error: function (xhr) {
+                    let errorMessage = "Lỗi không xác định.";
+                    if (xhr.responseJSON) {
+                        if (Array.isArray(xhr.responseJSON.message) && xhr.responseJSON.message.length > 0) {
+                            errorMessage = xhr.responseJSON.message.join("<br>");
+                        } else if (typeof xhr.responseJSON.message === "string" && xhr.responseJSON.message.length > 0) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                    }
+                    $("#contentModalError").html(errorMessage);
+                    $("#ModalError").modal("show");
+                    // Gán sự kiện đóng modal vào nút "Đóng"
+                    document.getElementById("btnCloseModal").addEventListener("click", function () {
+                        $("#ModalError").modal("hide");
+                    });
+                }
+            });
+        });
+    }
+    function refresh()
+    {
+        document.getElementById("descriptionOfRequest").value = "";
+        document.getElementById("Support").value = "Kythuat";
+
+    }
+    function showErrorModal(message) {
+        $("#contentModalError").text(message);
+        $("#ModalError").modal("show");
+    }
+
+   
+    function init() {
+        if ($.fn.DataTable.isDataTable("#listRe")) {
+            $("#listRe").DataTable().destroy(); // Xóa DataTable cũ trước khi tạo lại
+        }
+        var userId = "@User.FindFirst("CustomerId")?.Value";
+        var Contractnumber = "@User.FindFirst("Contractnumber")?.Value";
+
+        $('#listRe').DataTable({
+            processing: true,
+            serverSide: true,
+            paging: true,
+            searching: false,
+            searchDelay: 400,
+            scrollY: false,
+            iDisplayLength: 6,
+            bLengthChange: false,
+            language: {
+                info: "Hiển thị _START_ đến _END_ của _TOTAL_ tài khoản",
+                lengthMenu: "Hiển thị _MENU_  tài khoản",
+                processing: "Đang tải dữ liệu...",
+                paginate: {
+                    previous: "Trước",
+                    next: "Tiếp theo",
+                    last: "Cuối"
+                }
+            },
+            ajax: {
+                url: "/Client/GetAllRequest",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+
+                data: function (data) {
+                   
+                    var currentPageIndex = Math.ceil(data.start / data.length) + 1;
+                    return JSON.stringify({
+                        PageSize: 7,
+                        Page: currentPageIndex,
+                        Customer: userId, 
+                        Contractnumber: Contractnumber
+                        });
+                },
+                dataSrc: function (res) {
+                    console.log("Dữ liệu nhận được từ server:", res);
+
+                    if (!res || !res.listRequest || !Array.isArray(res.listRequest.results)) {
+                        return [];
+                    }
+                    const statusMap = {
+                        0: "Yêu cầu hỗ trợ",
+                        1: "Yêu cầu chấp nhận",
+                        2: "Đang xử lý",
+                        3: "Hỗ trợ hoàn tất",
+                        4: "Trì hoãn",
+                        5: "Đóng/Hủy"
+                    };
+                    return res.listRequest.results.map(item => ({
+                        requirementsId: item.request_Group.requirementsId,
+                        contractNumber: item.request_Group.contractNumber || "Không có hợp đồng", // Sửa lại đoạn này
+                        support: item.request_Group.support,
+                        requirementsStatus: statusMap[item.request_Group.requirementsStatus] || "Không xác định",
+                        dateOfRequest: item.request_Group.dateOfRequest,
+                        historyRequests: item.historyRequests && item.historyRequests.length > 0
+                            ? item.historyRequests
+                            : [{ descriptionofrequest: "Chưa có sự thay đổi nào" }],
+                        evaluate: item.request_Group.requirementsStatus === 3
+                            ? (item.request_Group.isReviewed == false
+                                ? `<button class="btn btn-sm btn-success evaluate-btn" data-id="${item.request_Group.requirementsId}">Đánh giá</button>`
+                                : `<button class="btn btn-sm btn-primary view-evaluate-btn" data-id="${item.request_Group.requirementsId}">Xem đánh giá</button>`)
+                            : ''
+                    }));
+                },
+
+
+                dataFilter: function (data) {
+                    console.log("Dữ liệu nhận được từ server trước khi xử lý:", data);
+                    var page = $.parseJSON(data);
+                    console.log("Dữ liệu sau khi parse:", page);
+
+                    if (!page.success || !page.listRequest) {
+                        page.recordsTotal = 0;
+                        page.recordsFiltered = 0;
+                        return JSON.stringify(page);
+                    }
+
+                    page.recordsTotal = page.listRequest.rowCount || 0;
+                    page.recordsFiltered = page.listRequest.rowCount || 0;
+                    return JSON.stringify(page);
+                },
+
+                error: function (xhr, status, error) {
+                    console.error("Lỗi khi lấy dữ liệu:", error);
+                    showErrorModal("Không thể tải danh sách yêu cầu. Vui lòng thử lại!");
+                }
+            },
+            columns: [
+                {
+                    className: 'dt-control',
+                    orderable: false,
+                    data: null,
+                    defaultContent: ''
+                },
+                {
+                    name: 'first',
+                    data: "requirementsId", // Sửa lại từ `Request_Group.requirementsId`
+                    width: "10%"
+                },
+                { data: "contractNumber", width: "12%" },
+                { data: "support", width: "12%" },
+                { data: "requirementsStatus", width: "12%" },
+                {
+                    data: "dateOfRequest",
+                    width: "12%",
+                    render: function (data, type, row) {
+                        if (!data) return ""; // Tránh lỗi khi dữ liệu null
+                        let date = new Date(data);
+                        return date.toLocaleDateString("vi-VN"); // Định dạng dd/mm/yyyy
+                    }
+                },
+                {
+                    data: null,
+                    width: "20%",
+                    orderable: false,
+                    render: function (data, type, row) {
+                        return `<button class="btn btn-primary btn-sm" onclick='getDetailRequest("${row.requirementsId}")'>Chi tiết</button>`;
+                    }
+                },
+                {
+                    data: "evaluate",
+                    width: "12%",
+                    orderable: false,
+                    searchable: false,
+                    render: function (data, type, row) {
+                        return data; // data chứa nút <button> HTML do bạn render sẵn trong dataSrc
+                    }
+                }
+
+            ],
+    
+            createdRow: function (row, data, dataIndex) {
+                $(row).data("fullData", data); // Lưu toàn bộ dữ liệu vào row
+            },
+
+            columnDefs: [{
+                "defaultContent": "-",
+                "targets": "_all"
+            }]
+        });
+    }
+    // Khai báo biến theo dõi hàng mở
+    let currentOpenRowIndex = null;
+
+    // Sự kiện khi nhấp vào cột có class 'dt-control'
+    $('#listRe').on('click', 'td.dt-control', function (e) {
+        let tr = $(this).closest('tr');
+        let row = $('#listRe').DataTable().row(tr);
+
+        // Nếu hàng đang mở và khác hàng hiện tại, đóng hàng đó
+        if (currentOpenRowIndex !== null && currentOpenRowIndex !== row.index()) {
+            let oldRow = $('#listRe').DataTable().row(currentOpenRowIndex);
+            oldRow.child.hide();
+            $('tr.row-clicked').removeClass('row-clicked');
+        }
+
+        // Nếu hàng đã mở và là hàng hiện tại, đóng hàng đó
+        if (currentOpenRowIndex === row.index()) {
+            row.child.hide();
+            tr.removeClass('row-clicked');
+            currentOpenRowIndex = null;
+        } else {
+            // Mở hàng mới và đặt hàng mới làm hàng hiện tại
+            row.child(format(row.data())).show();
+            tr.addClass('row-clicked');
+            currentOpenRowIndex = row.index();
+        }
+
+        // Loại bỏ lớp CSS cho các hàng khác
+        $('#listRe tbody tr').not(tr).removeClass('row-clicked');
+    });
+
+    function format(d) {
+        let render = "";
+        const statusMap = {
+            0: "Yêu cầu hỗ trợ",
+            1: "Yêu cầu chấp nhận",
+            2: "Đang xử lý",
+            3: "Hỗ trợ hoàn tất",
+            4: "Trì hoãn",
+            5: "Đóng/Hủy"
+        };
+        // Check if historyRequests exists and is an array
+        if (d.historyRequests && Array.isArray(d.historyRequests)) {
+            // If the historyRequests array has no changes, display a message
+            if (d.historyRequests.length === 1 && (d.historyRequests[0].descriptionofrequest === "Chưa có sự thay đổi nào" || !d.historyRequests[0].descriptionofrequest)) {
+                render = '<tr><td colspan="5" style="text-align:center; font-style: italic;">Không có cập nhật mới nào cho yêu cầu này</td></tr>';
+            } else {
+                // If historyRequests has data, render the rows
+                $.each(d.historyRequests, function (i, item) {
+                    render += '<tr>';
+                    render += '<td>' + (item.requirementsid || "-") + '</td>';
+                    render += '<td>' + (item.staffid || "-") + '</td>';
+                    render += '<td>' + (item.descriptionofrequest || "-") + '</td>';
+                    render += '<td>' + (statusMap[item.beforStatus] || item.beforStatus || "-") + '</td>';
+                    render += '<td>' + (statusMap[item.apterstatus] || item.apterstatus || "-") + '</td>';
+                    render += '<td>' + (item.dateofupdate ? new Date(item.dateofupdate).toLocaleString("vi-VN") : "-") + '</td>';
+
+                    render += '</tr>';
+                });
+            }
+        } else {
+            render = '<tr><td colspan="5" style="text-align:center;">Không có dữ liệu</td></tr>';
+        }
+
+        let tableHTML = `
+            <table style="border-bottom: inset" class="tablechild table table-hover table-head-fixed table-bordered">
+                <thead>
+                    <tr>
+                        <th style="text-align: center;">Mã yêu cầu</th>
+                        <th style="text-align: center;">Nhân viên</th>
+                        <th style="text-align: center;">Mô tả</th>
+                        <th style="text-align: center;">Tình trạng cũ</th>
+                        <th style="text-align: center;">Tình trạng mới</th>
+                        <th style="text-align: center;">Ngày cập nhật</th>
+
+
+                    </tr>
+                </thead>
+                <tbody>
+                    ${render}
+                </tbody>
+            </table>`;
+        return tableHTML;
+    }
+
+    function getDetailRequest(requirementsId) {
+        $.ajax({
+            url: `/Client/GetdetailRequest?query=${requirementsId}`,
+            type: "GET",
+            dataType: "json",
+            success: function (response) {
+                console.log("Keest qua detail", response);
+                if (response.success && response.listHis) {
+                    showDetails(response.listHis); // Không cần .length vì đây là object
+                } else {
+                    showErrorModal("Không tìm thấy thông tin yêu cầu");
+                }
+
+            },
+            error: function (xhr, status, error) {
+                console.error("Lỗi khi lấy chi tiết yêu cầu:", error);
+                showErrorModal("Không thể tải chi tiết yêu cầu. Vui lòng thử lại!");
+            }
+        });
+    }
+
+    function showDetails(data) {
+
+        const statusMap = {
+            0: "Yêu cầu hỗ trợ",
+            1: "Yêu cầu chấp nhận",
+            2: "Đang xử lý",
+            3: "Hỗ trợ hoàn tất",
+            4: "Trì hoãn",
+            5: "Đóng/Hủy"
+        };
+        $("#reqId").text(data.requirementsId);
+        $("#reqSupport").text(data.support);
+        $("#reqStatus").text(statusMap[data.requirementsStatus] || "Không xác định");
+        $("#reqDate").text(data.dateOfRequest ? new Date(data.dateOfRequest).toLocaleDateString("vi-VN") : "N/A");
+        $("#reqDescription").text(data.descriptionOfRequest || "N/A");
+        $("#reqCustomerId").text(data.customerId);
+        $("#reqCompanyName").text(data.companyName);
+        $("#reqTaxCode").text(data.taxCode);
+        $("#reqCompanyAccount").text(data.companyAccount);
+        $("#reqPhone").text(data.cPhoneNumber);
+        $("#reqAddress").text(data.cAddress);
+        $("#reqCustomerType").text(data.customerType ? "Vip" : "Bình thường");
+        $("#reqServiceType").text(data.serviceType);
+        $("#reqContractNumber").text(data.contractNumber);
+        $("#reqRootAccount").text(data.rootAccount);
+        $("#reqRootName").text(data.rootName);
+        $("#reqRootPhone").text(data.rPhoneNumber);
+        $("#detailModal").modal("show");
+    }
+
+    const ratingQuestions = [
+        { id: "attitude", label: "Thái độ phục vụ", desc: "Nhân viên có lịch sự, thân thiện, sẵn sàng hỗ trợ không?" },
+        { id: "speed", label: "Tốc độ xử lý yêu cầu", desc: "Thời gian xử lý có nhanh chóng, kịp thời, không để khách hàng chờ?" },
+        { id: "quality", label: "Chất lượng xử lý", desc: "Vấn đề có được giải quyết triệt để, đúng kỹ thuật không?" },
+        { id: "satisfaction", label: "Mức độ hài lòng tổng thể", desc: "Cảm nhận chung của khách hàng sau khi yêu cầu được xử lý." },
+    ];
+
+    function generateRatingStars(id) {
+        let html = '';
+        for (let i = 1; i <= 5; i++) {
+            html += `<i class="fa fa-star star-icon" data-group="${id}" data-value="${i}" style="cursor:pointer; font-size: 20px; color: #f1c40f;"></i> `;
+        }
+        return html;
+    }
+
+    function renderRatingFields() {
+        const container = document.getElementById('ratingFields');
+        container.innerHTML = '';
+        ratingQuestions.forEach(q => {
+            const group = document.createElement('div');
+            group.className = 'mb-3';
+            group.innerHTML = `
+                <label><strong>${q.label}</strong> <small>(${q.desc})</small></label><br/>
+                ${generateRatingStars(q.id)}
+            `;
+            container.appendChild(group);
+
+            // Gán mặc định 5 sao
+            $('#evaluateForm').data(q.id, 5);
+        });
+    }
+
+    $(document).on('click', '.star-icon', function () {
+        const group = $(this).data('group');
+        const value = $(this).data('value');
+
+        $(`.star-icon[data-group="${group}"]`).each(function () {
+            const v = $(this).data('value');
+            $(this).removeClass('fa-star fa-star-o')
+                .addClass(v <= value ? 'fa-star' : 'fa-star-o')
+                .css('color', v <= value ? '#f1c40f' : '#ccc'); // vàng và xám
+        });
+        $('#evaluateForm').data(group, value);
+    });
+
+    $(document).on('click', '.evaluate-btn', function () {
+        const reqId = $(this).data('id');
+        $('#evaluateForm').data('requestId', reqId);
+        $('#evaluateComment').val('').prop('disabled', false); // 👈 Bổ sung dòng này
+        $('#submitEvaluation').show(); // 👈 Đảm bảo nút gửi hiển thị
+        renderRatingFields();
+        $('#evaluateModal').modal('show');
+    });
+
+
+    // Submit đánh giá
+    $('#submitEvaluation').on('click', function () {
+        const reqId = $('#evaluateForm').data('requestId');
+        const comment = $('#evaluateComment').val().trim();
+
+        if (comment.length < 3 || comment.length > 1000) {
+            alert("Nội dung đánh giá phải từ 3 đến 1000 ký tự.");
+            return;
+        }
+
+        const reviewDetails = [];
+        let valid = true;
+
+        ratingQuestions.forEach(q => {
+            const star = $('#evaluateForm').data(q.id);
+            if (!star) valid = false;
+
+            reviewDetails.push({
+                criteriaName: q.label,
+                star: star || 0
+            });
+        });
+
+        if (!valid) {
+            alert("Vui lòng đánh giá đầy đủ 4 mục bằng sao.");
+            return;
+        }
+
+        const data = {
+            requirementsid: reqId,
+            comment: comment,
+            dateofupdate: new Date().toISOString(),
+            reviewDetails: reviewDetails
+        };
+
+        // Gửi xác nhận
+        document.getElementById("contentModalConfirm").innerHTML = "Bạn có chắc muốn gửi đánh giá?";
+        const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
+        modal.show();
+
+        $("#confirmButton1").off("click").on("click", function () {
+            modal.hide();
+
+            $.ajax({
+                url: "/Client/Review", // <-- API nhận ReviewGroupDTO
+                type: 'POST',
+               
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(data),
+                success: function (response) {
+                    if (response.success) {
+                        $("#contentModalSuccess").html("Đánh giá dịch vụ thành công");
+                        $("#ModalSuccess").modal("show");
+                        refresh();
+                        init();
+                    }
+                },
+                error: function (xhr) {
+                    let errorMessage = "Lỗi không xác định.";
+                    if (xhr.responseJSON?.message) {
+                        errorMessage = Array.isArray(xhr.responseJSON.message)
+                            ? xhr.responseJSON.message.join("<br>")
+                            : xhr.responseJSON.message;
+                    }
+                    $("#contentModalError").html(errorMessage);
+                    $("#ModalError").modal("show");
+
+                    $("#btnCloseModal").on("click", function () {
+                        $("#ModalError").modal("hide");
+                    });
+                }
+            });
+        });
+
+        $('#evaluateModal').modal('hide');
+
+
+    });
+
+    $(document).on('click', '.view-evaluate-btn', function () {
+        const requirementId = $(this).data('id');
+
+        $.ajax({
+            url: `/client/GetViewReview?query=${requirementId}`,
+            method: 'GET',
+            success: function (res) {
+                if (res && res.success && res.listHis) {
+                    const data = res.listHis;
+
+                    // Reset lại đánh giá sao
+                    $('#ratingFields').html('');
+                    ratingQuestions.forEach(q => {
+                        const starData = data.reviewDetails.find(r => r.criteriaName === q.label);
+                        const starValue = starData ? starData.star : 0;
+
+                        let starsHtml = '';
+                        for (let i = 1; i <= 5; i++) {
+                            starsHtml += `<i class="fa fa-star star-icon-disabled" style="font-size: 20px; color: ${i <= starValue ? '#f1c40f' : '#ccc'};"></i> `;
+                        }
+
+                        $('#ratingFields').append(`
+                            <div class="mb-3">
+                                <label><strong>${q.label}</strong> <small>(${q.desc})</small></label><br/>
+                                ${starsHtml}
+                            </div>
+                        `);
+                    });
+
+                    // Gán comment
+                    $('#evaluateComment').val(data.comment || '').prop('disabled', true);
+
+                    // Ẩn nút gửi đánh giá
+                    $('#submitEvaluation').hide();
+                    $('#evaluateModal').modal('show');
+                } else {
+                    alert("Không tìm thấy đánh giá hoặc dữ liệu lỗi.");
+                }
+            },
+            error: function () {
+                alert("Đã xảy ra lỗi khi tải đánh giá.");
+            }
+        });
+    });
+
+    $('#evaluateModal').on('hidden.bs.modal', function () {
+        $('#ratingFields').html('');
+        $('#evaluateComment').val('').prop('disabled', false); // giữ nguyên ✅
+        $('#submitEvaluation').show(); // giữ nguyên ✅
+    });
+
+
+</script>
